@@ -149,6 +149,39 @@ async def sync_congressional_trades():
     """Background task to sync congressional trades"""
     await asyncio.sleep(5)
     
+    existing_count = await db.trades.count_documents({})
+    
+    if existing_count == 0:
+        mock_trades = [
+            {'politician_name': 'Nancy Pelosi', 'politician_party': 'Democrat House CA', 'ticker': 'NVDA', 'company_name': 'NVIDIA Corporation', 'transaction_date': '2024-12-15', 'filing_date': '2024-12-20', 'transaction_type': 'buy', 'amount': '$1M-$5M', 'owner': 'Spouse'},
+            {'politician_name': 'Nancy Pelosi', 'politician_party': 'Democrat House CA', 'ticker': 'MSFT', 'company_name': 'Microsoft Corporation', 'transaction_date': '2024-12-10', 'filing_date': '2024-12-18', 'transaction_type': 'buy', 'amount': '$500K-$1M', 'owner': 'Spouse'},
+            {'politician_name': 'Josh Gottheimer', 'politician_party': 'Democrat House NJ', 'ticker': 'AAPL', 'company_name': 'Apple Inc', 'transaction_date': '2024-12-12', 'filing_date': '2024-12-19', 'transaction_type': 'sell', 'amount': '$250K-$500K', 'owner': 'Self'},
+            {'politician_name': 'Dan Crenshaw', 'politician_party': 'Republican House TX', 'ticker': 'TSLA', 'company_name': 'Tesla Inc', 'transaction_date': '2024-12-08', 'filing_date': '2024-12-15', 'transaction_type': 'buy', 'amount': '$100K-$250K', 'owner': 'Self'},
+            {'politician_name': 'Tommy Tuberville', 'politician_party': 'Republican Senate AL', 'ticker': 'GOOGL', 'company_name': 'Alphabet Inc', 'transaction_date': '2024-12-05', 'filing_date': '2024-12-12', 'transaction_type': 'buy', 'amount': '$500K-$1M', 'owner': 'Self'},
+            {'politician_name': 'Mark Green', 'politician_party': 'Republican House TN', 'ticker': 'META', 'company_name': 'Meta Platforms Inc', 'transaction_date': '2024-12-14', 'filing_date': '2024-12-21', 'transaction_type': 'sell', 'amount': '$50K-$100K', 'owner': 'Self'},
+            {'politician_name': 'Marjorie Taylor Greene', 'politician_party': 'Republican House GA', 'ticker': 'DJT', 'company_name': 'Trump Media & Technology Group', 'transaction_date': '2024-12-11', 'filing_date': '2024-12-18', 'transaction_type': 'buy', 'amount': '$15K-$50K', 'owner': 'Self'},
+            {'politician_name': 'Brian Higgins', 'politician_party': 'Democrat House NY', 'ticker': 'JPM', 'company_name': 'JPMorgan Chase & Co', 'transaction_date': '2024-12-07', 'filing_date': '2024-12-14', 'transaction_type': 'buy', 'amount': '$100K-$250K', 'owner': 'Self'},
+            {'politician_name': 'Gary Peters', 'politician_party': 'Democrat Senate MI', 'ticker': 'F', 'company_name': 'Ford Motor Company', 'transaction_date': '2024-12-13', 'filing_date': '2024-12-20', 'transaction_type': 'buy', 'amount': '$50K-$100K', 'owner': 'Self'},
+            {'politician_name': 'Rick Scott', 'politician_party': 'Republican Senate FL', 'ticker': 'NVDA', 'company_name': 'NVIDIA Corporation', 'transaction_date': '2024-12-09', 'filing_date': '2024-12-16', 'transaction_type': 'buy', 'amount': '$1M-$5M', 'owner': 'Self'},
+            {'politician_name': 'Nancy Pelosi', 'politician_party': 'Democrat House CA', 'ticker': 'GOOGL', 'company_name': 'Alphabet Inc', 'transaction_date': '2024-12-06', 'filing_date': '2024-12-13', 'transaction_type': 'buy', 'amount': '$500K-$1M', 'owner': 'Spouse'},
+            {'politician_name': 'Dan Crenshaw', 'politician_party': 'Republican House TX', 'ticker': 'PLTR', 'company_name': 'Palantir Technologies', 'transaction_date': '2024-12-04', 'filing_date': '2024-12-11', 'transaction_type': 'buy', 'amount': '$50K-$100K', 'owner': 'Self'},
+            {'politician_name': 'Josh Gottheimer', 'politician_party': 'Democrat House NJ', 'ticker': 'AMZN', 'company_name': 'Amazon.com Inc', 'transaction_date': '2024-12-10', 'filing_date': '2024-12-17', 'transaction_type': 'sell', 'amount': '$250K-$500K', 'owner': 'Self'},
+            {'politician_name': 'Tommy Tuberville', 'politician_party': 'Republican Senate AL', 'ticker': 'AAPL', 'company_name': 'Apple Inc', 'transaction_date': '2024-12-08', 'filing_date': '2024-12-15', 'transaction_type': 'sell', 'amount': '$100K-$250K', 'owner': 'Self'},
+            {'politician_name': 'Brian Higgins', 'politician_party': 'Democrat House NY', 'ticker': 'BAC', 'company_name': 'Bank of America Corp', 'transaction_date': '2024-12-12', 'filing_date': '2024-12-19', 'transaction_type': 'buy', 'amount': '$50K-$100K', 'owner': 'Self'},
+            {'politician_name': 'Mark Green', 'politician_party': 'Republican House TN', 'ticker': 'LMT', 'company_name': 'Lockheed Martin Corporation', 'transaction_date': '2024-12-14', 'filing_date': '2024-12-21', 'transaction_type': 'buy', 'amount': '$100K-$250K', 'owner': 'Self'},
+            {'politician_name': 'Gary Peters', 'politician_party': 'Democrat Senate MI', 'ticker': 'GM', 'company_name': 'General Motors Company', 'transaction_date': '2024-12-11', 'filing_date': '2024-12-18', 'transaction_type': 'buy', 'amount': '$50K-$100K', 'owner': 'Self'},
+            {'politician_name': 'Rick Scott', 'politician_party': 'Republican Senate FL', 'ticker': 'MSFT', 'company_name': 'Microsoft Corporation', 'transaction_date': '2024-12-09', 'filing_date': '2024-12-16', 'transaction_type': 'buy', 'amount': '$500K-$1M', 'owner': 'Self'},
+            {'politician_name': 'Marjorie Taylor Greene', 'politician_party': 'Republican House GA', 'ticker': 'TSLA', 'company_name': 'Tesla Inc', 'transaction_date': '2024-12-13', 'filing_date': '2024-12-20', 'transaction_type': 'sell', 'amount': '$15K-$50K', 'owner': 'Self'},
+            {'politician_name': 'Nancy Pelosi', 'politician_party': 'Democrat House CA', 'ticker': 'CRM', 'company_name': 'Salesforce Inc', 'transaction_date': '2024-12-07', 'filing_date': '2024-12-14', 'transaction_type': 'buy', 'amount': '$250K-$500K', 'owner': 'Spouse'},
+        ]
+        
+        for trade in mock_trades:
+            trade['synced_at'] = datetime.now(timezone.utc).isoformat()
+            trade['price'] = 0.0
+            await db.trades.insert_one(trade)
+        
+        logger.info(f"Initialized with {len(mock_trades)} mock congressional trades")
+    
     while True:
         try:
             trades_data = await fetch_congressional_trades()
