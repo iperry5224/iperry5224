@@ -62,9 +62,11 @@ const PoliticianDetail = () => {
         {/* Header */}
         <div className="bg-white border border-slate-200 p-8 mb-8">
           <div className="flex items-start gap-6">
-            <div className="w-20 h-20 bg-blue-900 flex items-center justify-center flex-shrink-0">
-              <User className="w-10 h-10 text-white" />
-            </div>
+            <img 
+              src={`https://ui-avatars.com/api/?name=${encodeURIComponent(politician.name)}&size=128&background=1E3A8A&color=fff&bold=true`}
+              alt={politician.name}
+              className="w-32 h-32 rounded-full border-4 border-slate-200 shadow-lg flex-shrink-0"
+            />
             <div className="flex-1">
               <h1 className="text-4xl font-black font-primary uppercase tracking-tight text-slate-900 mb-2" data-testid="politician-name">
                 {politician.name}
