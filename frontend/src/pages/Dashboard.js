@@ -10,6 +10,8 @@ const Dashboard = () => {
   const [trades, setTrades] = useState([]);
   const [trendingStocks, setTrendingStocks] = useState([]);
   const [topPoliticians, setTopPoliticians] = useState([]);
+  const [allPoliticians, setAllPoliticians] = useState([]);
+  const [allTickers, setAllTickers] = useState([]);
   const [loading, setLoading] = useState(true);
   const [filterTicker, setFilterTicker] = useState('');
   const [filterPolitician, setFilterPolitician] = useState('');
@@ -22,17 +24,23 @@ const Dashboard = () => {
   const fetchDashboardData = async () => {
     try {
       setLoading(true);
-      const [statsData, tradesData, stocksData, politiciansData] = await Promise.all([
+      const [statsData, tradesData, stocksData, politiciansData, allPoliticiansData] = await Promise.all([
         tradesAPI.getStatistics(),
         tradesAPI.getTrades({ limit: 50 }),
         tradesAPI.getTrendingStocks(),
         tradesAPI.getPoliticians(10),
+        tradesAPI.getPoliticians(200),
       ]);
 
       setStatistics(statsData);
       setTrades(tradesData.trades);
       setTrendingStocks(stocksData.stocks);
       setTopPoliticians(politiciansData.politicians);
+      setAllPoliticians(allPoliticiansData.politicians);
+      
+      // Extract unique tickers from trending stocks
+      const tickers = stocksData.stocks.map(stock => stock.ticker);
+      setAllTickers(tickers);
     } catch (error) {
       console.error('Error fetching dashboard data:', error);
       toast.error('Failed to load dashboard data');
