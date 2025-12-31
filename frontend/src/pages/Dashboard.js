@@ -472,6 +472,30 @@ const Dashboard = () => {
                 ))}
               </div>
             </div>
+
+            {/* Podcasts */}
+            <div className="bg-white border border-slate-200" data-testid="podcasts-section">
+              <div className="border-b border-slate-200 p-6">
+                <div className="flex items-center gap-2">
+                  <span className="text-2xl">🎙️</span>
+                  <h3 className="text-xl font-black font-primary uppercase tracking-tight text-slate-900">Podcasts</h3>
+                </div>
+                <p className="text-xs font-mono text-slate-500 mt-1">Financial Advice & Insights</p>
+              </div>
+              <div className="p-4 max-h-96 overflow-y-auto">
+                {financialPodcasts.map((podcast, index) => (
+                  <div
+                    key={index}
+                    className="border-b border-slate-100 py-3 hover:bg-slate-50 transition-colors"
+                    data-testid={`podcast-${index}`}
+                  >
+                    <p className="font-bold text-sm text-slate-900">{podcast.name}</p>
+                    <p className="text-xs text-slate-600 mt-1">{podcast.host}</p>
+                    <p className="text-xs text-slate-500 font-mono mt-1">{podcast.topic}</p>
+                  </div>
+                ))}
+              </div>
+            </div>
           </div>
         </div>
       </div>
