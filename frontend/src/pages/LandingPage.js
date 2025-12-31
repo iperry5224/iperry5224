@@ -26,12 +26,13 @@ const LandingPage = () => {
             />
           </motion.div>
 
-          <div className="grid grid-cols-1 lg:grid-cols-2 gap-12 items-center">
+          <div className="grid grid-cols-1 lg:grid-cols-2 gap-16 items-start">
             {/* Left Side - Content */}
             <motion.div
               initial={{ opacity: 0, x: -30 }}
               animate={{ opacity: 1, x: 0 }}
               transition={{ duration: 0.8, delay: 0.2 }}
+              className="lg:pr-8"
             >
               <p className="text-3xl md:text-4xl lg:text-5xl font-mono tracking-wider text-blue-900 mb-8 font-black whitespace-nowrap" data-testid="hero-tagline">
                 CONGRESSIONAL TRADING INTELLIGENCE
@@ -60,7 +61,7 @@ const LandingPage = () => {
               initial={{ opacity: 0, x: 30 }}
               animate={{ opacity: 1, x: 0 }}
               transition={{ duration: 0.8, delay: 0.4 }}
-              className="relative flex justify-center mb-16"
+              className="relative flex justify-center lg:justify-end mb-16 lg:mt-12"
             >
               <div className="relative w-[30%]">
                 <img 
