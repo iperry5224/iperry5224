@@ -484,15 +484,23 @@ const Dashboard = () => {
               </div>
               <div className="p-4 max-h-96 overflow-y-auto">
                 {financialPodcasts.map((podcast, index) => (
-                  <div
+                  <a
                     key={index}
-                    className="border-b border-slate-100 py-3 hover:bg-slate-50 transition-colors"
+                    href={podcast.url}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="block border-b border-slate-100 py-3 hover:bg-slate-50 transition-colors group"
                     data-testid={`podcast-${index}`}
                   >
-                    <p className="font-bold text-sm text-slate-900">{podcast.name}</p>
-                    <p className="text-xs text-slate-600 mt-1">{podcast.host}</p>
-                    <p className="text-xs text-slate-500 font-mono mt-1">{podcast.topic}</p>
-                  </div>
+                    <div className="flex items-start justify-between">
+                      <div className="flex-1">
+                        <p className="font-bold text-sm text-slate-900 group-hover:text-blue-900 transition-colors">{podcast.name}</p>
+                        <p className="text-xs text-slate-600 mt-1">{podcast.host}</p>
+                        <p className="text-xs text-slate-500 font-mono mt-1">{podcast.topic}</p>
+                      </div>
+                      <ExternalLink className="w-3 h-3 text-slate-400 group-hover:text-blue-900 flex-shrink-0 mt-1" />
+                    </div>
+                  </a>
                 ))}
               </div>
             </div>
