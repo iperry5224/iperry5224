@@ -19,6 +19,10 @@ const Dashboard = () => {
   const [filterParty, setFilterParty] = useState('');
   const [newsSearch, setNewsSearch] = useState('');
 
+  useEffect(() => {
+    window.scrollTo(0, 0);
+  }, []);
+
   const tradingPlatforms = [
     { name: 'Webull', url: 'https://www.webull.com', description: 'Commission-free trading' },
     { name: 'Forex.com', url: 'https://www.forex.com', description: 'Forex & CFD trading' },
