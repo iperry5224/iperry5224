@@ -291,6 +291,92 @@ const Dashboard = () => {
 
           {/* Sidebar */}
           <div className="space-y-6">
+            {/* Trading Platforms */}
+            <div className="bg-white border border-slate-200" data-testid="trading-platforms-section">
+              <div className="border-b border-slate-200 p-6">
+                <h3 className="text-xl font-black font-primary uppercase tracking-tight text-slate-900">Trading Platforms</h3>
+                <p className="text-xs font-mono text-slate-500 mt-1">Execute Your Trades</p>
+              </div>
+              <div className="p-4 space-y-2">
+                {tradingPlatforms.map((platform, index) => (
+                  <a
+                    key={index}
+                    href={platform.url}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="block border border-slate-200 p-3 hover:border-blue-900 hover:bg-slate-50 transition-colors group"
+                    data-testid={`trading-platform-${index}`}
+                  >
+                    <div className="flex items-center justify-between">
+                      <div>
+                        <p className="font-bold text-sm text-slate-900 group-hover:text-blue-900">{platform.name}</p>
+                        <p className="text-xs text-slate-500">{platform.description}</p>
+                      </div>
+                      <ExternalLink className="w-4 h-4 text-slate-400 group-hover:text-blue-900" />
+                    </div>
+                  </a>
+                ))}
+              </div>
+            </div>
+
+            {/* News Search */}
+            <div className="bg-white border border-slate-200" data-testid="news-search-section">
+              <div className="border-b border-slate-200 p-6">
+                <h3 className="text-xl font-black font-primary uppercase tracking-tight text-slate-900">News Search</h3>
+                <p className="text-xs font-mono text-slate-500 mt-1">Research Trade Topics</p>
+              </div>
+              <div className="p-4">
+                <div className="flex gap-2">
+                  <input
+                    type="text"
+                    placeholder="Search news..."
+                    value={newsSearch}
+                    onChange={(e) => setNewsSearch(e.target.value)}
+                    onKeyPress={(e) => e.key === 'Enter' && handleNewsSearch()}
+                    className="input-field flex-1"
+                    data-testid="news-search-input"
+                  />
+                  <button
+                    onClick={handleNewsSearch}
+                    className="btn-primary"
+                    data-testid="news-search-button"
+                  >
+                    <Search className="w-4 h-4" />
+                  </button>
+                </div>
+                <p className="text-xs text-slate-500 mt-2 font-mono">Search Google News for market insights</p>
+              </div>
+            </div>
+
+            {/* News Outlets */}
+            <div className="bg-white border border-slate-200" data-testid="news-outlets-section">
+              <div className="border-b border-slate-200 p-6">
+                <div className="flex items-center gap-2">
+                  <Newspaper className="w-5 h-5 text-blue-900" />
+                  <h3 className="text-xl font-black font-primary uppercase tracking-tight text-slate-900">News</h3>
+                </div>
+                <p className="text-xs font-mono text-slate-500 mt-1">Financial News Outlets</p>
+              </div>
+              <div className="p-4 space-y-2">
+                {newsOutlets.map((outlet, index) => (
+                  <a
+                    key={index}
+                    href={outlet.url}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="block border-b border-slate-100 py-2 hover:bg-slate-50 transition-colors group flex items-center justify-between"
+                    data-testid={`news-outlet-${index}`}
+                  >
+                    <div className="flex items-center gap-2">
+                      <span className="text-lg">{outlet.icon}</span>
+                      <p className="font-mono text-sm text-slate-900 group-hover:text-blue-900">{outlet.name}</p>
+                    </div>
+                    <ExternalLink className="w-3 h-3 text-slate-400 group-hover:text-blue-900" />
+                  </a>
+                ))}
+              </div>
+            </div>
+
             {/* Trending Stocks */}
             <div className="bg-white border border-slate-200" data-testid="trending-stocks-section">
               <div className="border-b border-slate-200 p-6">
