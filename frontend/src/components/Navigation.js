@@ -119,13 +119,13 @@ const Navigation = () => {
 
   return (
     <>
-      <nav className="h-16 bg-white border-b border-slate-200 flex items-center px-6 sticky top-0 z-50 backdrop-blur-md bg-white/80">
+      <nav className="h-24 bg-white border-b border-slate-200 flex items-center px-6 sticky top-0 z-50 backdrop-blur-md bg-white/80">
         <div className="container mx-auto flex items-center justify-between">
           <Link to="/dashboard" className="flex items-center gap-3" data-testid="nav-logo">
             <img 
               src="https://customer-assets.emergentagent.com/job_3301aad4-58ea-4eb2-a9c8-f5b14a960f64/artifacts/pi5x3re5_white_option23_notagline.png" 
               alt="0ption23 Logo" 
-              className="h-12 w-auto"
+              className="h-24 w-auto"
             />
           </Link>
 
