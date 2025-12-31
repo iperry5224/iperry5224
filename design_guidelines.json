@@ -1,0 +1,127 @@
+{
+  "identity": {
+    "name": "0ption23",
+    "tagline": "Congressional Trading Intelligence",
+    "persona": "The Patriot's Terminal - A clinical, authoritative, and high-speed financial tool that exposes the trades of the powerful.",
+    "tone": "Institutional, Urgent, Precise, Transparent",
+    "design_archetype": "Swiss & High-Contrast (The 'Statesman' Variant)"
+  },
+  "typography": {
+    "primary_font": "Chivo",
+    "secondary_font": "Manrope",
+    "mono_font": "JetBrains Mono",
+    "usage": {
+      "headings": "font-primary font-black tracking-tight uppercase",
+      "body": "font-secondary text-slate-600 leading-relaxed",
+      "data": "font-mono font-medium tracking-wide",
+      "captions": "font-mono text-xs uppercase tracking-[0.2em] text-slate-400"
+    }
+  },
+  "colors": {
+    "palette": {
+      "background": "#F8FAFC",
+      "surface": "#FFFFFF",
+      "primary": "#1E3A8A",
+      "secondary": "#DC2626",
+      "accent": "#2563eb",
+      "text_primary": "#0F172A",
+      "text_secondary": "#475569",
+      "border": "#E2E8F0"
+    },
+    "semantic": {
+      "bullish": "#2563eb",
+      "bearish": "#DC2626",
+      "neutral": "#64748B",
+      "congress_democrat": "#2563eb",
+      "congress_republican": "#DC2626"
+    },
+    "gradients": {
+      "hero_glow": "linear-gradient(135deg, #1E3A8A 0%, #2563eb 100%)",
+      "alert_glow": "linear-gradient(135deg, #DC2626 0%, #EF4444 100%)"
+    }
+  },
+  "layout": {
+    "grid_system": {
+      "dashboard": "grid grid-cols-12 gap-4 p-4",
+      "landing": "grid grid-cols-1 md:grid-cols-12 gap-8 p-8 md:p-12"
+    },
+    "spacing": {
+      "container_padding": "p-6 md:p-8",
+      "section_gap": "gap-12",
+      "component_gap": "gap-4"
+    },
+    "containers": {
+      "card": "bg-white border border-slate-200 shadow-sm rounded-none",
+      "panel": "bg-slate-50 border-r border-slate-200"
+    }
+  },
+  "components": {
+    "buttons": {
+      "primary": "bg-blue-900 text-white hover:bg-blue-800 rounded-none px-6 py-3 font-mono uppercase text-sm tracking-wider transition-all active:scale-95",
+      "secondary": "bg-white border border-slate-200 text-slate-900 hover:bg-slate-50 rounded-none px-6 py-3 font-mono uppercase text-sm tracking-wider",
+      "alert": "bg-red-600 text-white hover:bg-red-700 rounded-none px-4 py-2 font-bold shadow-[4px_4px_0px_0px_rgba(0,0,0,1)] hover:translate-x-[2px] hover:translate-y-[2px] hover:shadow-none transition-all"
+    },
+    "inputs": {
+      "default": "bg-white border-2 border-slate-200 focus:border-blue-900 rounded-none px-4 py-3 font-mono text-sm placeholder:text-slate-400 transition-colors"
+    },
+    "cards": {
+      "trade_card": "group relative bg-white border border-slate-200 p-6 hover:border-blue-900 transition-colors overflow-hidden",
+      "stat_card": "bg-white p-6 border-l-4 border-blue-900 shadow-sm"
+    },
+    "navigation": {
+      "sidebar": "w-64 bg-slate-900 text-white h-screen fixed left-0 top-0 border-r border-slate-800",
+      "topbar": "h-16 bg-white border-b border-slate-200 flex items-center px-6 sticky top-0 z-50 backdrop-blur-md bg-white/80"
+    }
+  },
+  "visual_enhancers": {
+    "textures": {
+      "noise": "url(\"data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noiseFilter'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.65' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noiseFilter)' opacity='0.05'/%3E%3C/svg%3E\")",
+      "grid": "bg-[linear-gradient(to_right,#80808012_1px,transparent_1px),linear-gradient(to_bottom,#80808012_1px,transparent_1px)] bg-[size:24px_24px]"
+    },
+    "shadows": {
+      "sharp": "shadow-[4px_4px_0px_0px_rgba(15,23,42,0.1)]",
+      "glow": "shadow-[0_0_20px_rgba(37,99,235,0.15)]"
+    },
+    "borders": {
+      "technical": "border border-slate-200",
+      "active": "border-l-4 border-blue-600"
+    }
+  },
+  "motion": {
+    "transitions": "transition-all duration-200 ease-out",
+    "hover_effects": "hover:-translate-y-1 hover:shadow-md",
+    "loading": "animate-pulse bg-slate-200"
+  },
+  "assets": {
+    "images": {
+      "hero_bg": "https://images.unsplash.com/photo-1718243816206-a63f6159a866?crop=entropy&cs=srgb&fm=jpg&ixid=M3w3NTY2NjZ8MHwxfHNlYXJjaHwxfHx1cyUyMGNhcGl0b2wlMjBidWlsZGluZyUyMGFyY2hpdGVjdHVyZXxlbnwwfHx8fDE3NjcxNDc1NjZ8MA&ixlib=rb-4.1.0&q=85",
+      "market_bull": "https://images.unsplash.com/photo-1722470924409-cc66d240f9b3?crop=entropy&cs=srgb&fm=jpg&ixid=M3w3NDQ2MzR8MHwxfHNlYXJjaHwzfHx3YWxsJTIwc3RyZWV0JTIwYnVsbCUyMHN0YXR1ZXxlbnwwfHx8fDE3NjcxNDc1NzB8MA&ixlib=rb-4.1.0&q=85",
+      "trading_floor": "https://images.unsplash.com/photo-1704391905064-1e7400746c31?crop=entropy&cs=srgb&fm=jpg&ixid=M3w3NTY2NzB8MHwxfHNlYXJjaHwyfHxzdG9jayUyMG1hcmtldCUyMHRyYWRpbmclMjBmbG9vciUyMGJ1c3l8ZW58MHx8fHwxNzY3MTQ3NTY4fDA&ixlib=rb-4.1.0&q=85"
+    },
+    "icons": "lucide-react"
+  },
+  "libraries": {
+    "charts": "recharts",
+    "maps": "react-simple-maps",
+    "tables": "@tanstack/react-table",
+    "forms": "react-hook-form + zod",
+    "animations": "framer-motion"
+  },
+  "instructions_to_main_agent": [
+    "Implement the 'Patriot's Terminal' theme: Strict, clean, and data-dense.",
+    "Use the 'Chivo' font for all headings to give it that newspaper/official document feel.",
+    "Ensure the 'Red, White, Blue' theme is professional, not cartoonish. Use the specific hex codes provided.",
+    "The Dashboard must use the 'Control Room' grid layout - maximize screen real estate.",
+    "Use 'recharts' for all stock and portfolio visualizations.",
+    "Integrate the provided images for the Landing Page hero and feature sections.",
+    "Use 'sonner' for all notifications (trade alerts).",
+    "Ensure all interactive elements have 'data-testid' attributes."
+  ],
+  "universal_guidelines": [
+    "Avoid generic 'AI slop' designs. Be bold with borders and typography.",
+    "Do not use gradients for backgrounds unless specified (use the noise texture instead).",
+    "Ensure high contrast for all text (WCAG AA compliance).",
+    "Use 'lucide-react' for icons.",
+    "Follow the 'Bento' grid principles for layout."
+  ]
+}
