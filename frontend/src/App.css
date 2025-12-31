@@ -1,34 +1,74 @@
-.App-logo {
-    height: 40vmin;
-    pointer-events: none;
+.App {
+  min-height: 100vh;
+  background-color: #F8FAFC;
 }
 
-@media (prefers-reduced-motion: no-preference) {
-    .App-logo {
-        animation: App-logo-spin infinite 20s linear;
-    }
+.hero-gradient {
+  background: linear-gradient(135deg, #1E3A8A 0%, #2563eb 100%);
 }
 
-.App-header {
-    background-color: #0f0f10;
-    min-height: 100vh;
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    justify-content: center;
-    font-size: calc(10px + 2vmin);
-    color: white;
+.alert-gradient {
+  background: linear-gradient(135deg, #DC2626 0%, #EF4444 100%);
 }
 
-.App-link {
-    color: #61dafb;
+.trade-card {
+  transition: all 0.2s ease-out;
 }
 
-@keyframes App-logo-spin {
-    from {
-        transform: rotate(0deg);
-    }
-    to {
-        transform: rotate(360deg);
-    }
+.trade-card:hover {
+  border-color: #1E3A8A;
+  transform: translateY(-2px);
+}
+
+.stat-card {
+  border-left-width: 4px;
+  border-left-color: #1E3A8A;
+}
+
+.loading-pulse {
+  animation: pulse 2s cubic-bezier(0.4, 0, 0.6, 1) infinite;
+}
+
+@keyframes pulse {
+  0%, 100% {
+    opacity: 1;
+  }
+  50% {
+    opacity: .5;
+  }
+}
+
+.btn-primary {
+  @apply bg-blue-900 text-white hover:bg-blue-800 rounded-none px-6 py-3 font-mono uppercase text-sm tracking-wider transition-all active:scale-95;
+}
+
+.btn-secondary {
+  @apply bg-white border border-slate-200 text-slate-900 hover:bg-slate-50 rounded-none px-6 py-3 font-mono uppercase text-sm tracking-wider;
+}
+
+.btn-alert {
+  @apply bg-red-600 text-white hover:bg-red-700 rounded-none px-4 py-2 font-bold transition-all;
+  box-shadow: 4px 4px 0px 0px rgba(0, 0, 0, 1);
+}
+
+.btn-alert:hover {
+  transform: translate(2px, 2px);
+  box-shadow: none;
+}
+
+.input-field {
+  @apply bg-white border-2 border-slate-200 focus:border-blue-900 rounded-none px-4 py-3 font-mono text-sm placeholder:text-slate-400 transition-colors;
+}
+
+.card-trade {
+  @apply bg-white border border-slate-200 p-6 hover:border-blue-900 transition-colors;
+}
+
+.scrollbar-hide {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+
+.scrollbar-hide::-webkit-scrollbar {
+  display: none;
 }
