@@ -27,7 +27,7 @@ const LandingPage = () => {
           >
             <div className="inline-flex items-center gap-3 mb-8" data-testid="hero-logo">
               <img 
-                src="https://customer-assets.emergentagent.com/job_3301aad4-58ea-4eb2-a9c8-f5b14a960f64/artifacts/4m4xqpxx_option23_logo.png" 
+                src="https://customer-assets.emergentagent.com/job_3301aad4-58ea-4eb2-a9c8-f5b14a960f64/artifacts/pi5x3re5_white_option23_notagline.png" 
                 alt="0ption23 Logo" 
                 className="h-48 w-auto"
               />
