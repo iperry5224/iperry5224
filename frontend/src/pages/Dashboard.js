@@ -558,6 +558,110 @@ const Dashboard = () => {
           </div>
         </div>
       </div>
+
+      {/* Trade Execution Modal */}
+      {showTradeModal && selectedTrade && (
+        <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50" onClick={() => setShowTradeModal(false)}>
+          <div className="bg-white border-2 border-slate-200 p-8 max-w-2xl w-full mx-4" onClick={(e) => e.stopPropagation()} data-testid="trade-modal">
+            <div className="flex items-center justify-between mb-6">
+              <div>
+                <h2 className="text-3xl font-black font-primary uppercase tracking-tight text-slate-900">
+                  Execute Trade
+                </h2>
+                <p className="text-sm font-mono text-slate-500 mt-1">
+                  {selectedTrade.action === 'buy' ? 'Buy' : 'Sell'} {selectedTrade.ticker} - {selectedTrade.company_name}
+                </p>
+              </div>
+              <button
+                onClick={() => setShowTradeModal(false)}
+                className="text-slate-400 hover:text-slate-900"
+                data-testid="close-trade-modal"
+              >
+                <X className="w-6 h-6" />
+              </button>
+            </div>
+
+            <div className="mb-6 p-4 bg-blue-50 border border-blue-200">
+              <p className="font-bold text-sm text-slate-900 mb-2">Congressional Trade Details:</p>
+              <p className="text-sm text-slate-600">
+                <strong>{selectedTrade.politician_name}</strong> ({selectedTrade.politician_party}) 
+                {selectedTrade.action === 'buy' ? ' bought' : ' sold'} <strong>{selectedTrade.ticker}</strong>
+              </p>
+              <p className="text-xs text-slate-500 mt-1 font-mono">
+                Amount: {selectedTrade.amount} • Date: {selectedTrade.transaction_date}
+              </p>
+            </div>
+
+            <div className="space-y-3 mb-6">
+              <h3 className="font-black font-primary uppercase text-slate-900 mb-4">Select Trading Platform:</h3>
+              
+              <button
+                onClick={() => executeTrade('webull')}
+                className="w-full border-2 border-slate-200 p-4 hover:border-blue-900 hover:bg-blue-50 transition-all text-left group"
+                data-testid="trade-webull"
+              >
+                <div className="flex items-center justify-between">
+                  <div>
+                    <p className="font-bold text-slate-900 group-hover:text-blue-900">Webull</p>
+                    <p className="text-xs text-slate-500">Commission-free trading</p>
+                  </div>
+                  <ExternalLink className="w-4 h-4 text-slate-400 group-hover:text-blue-900" />
+                </div>
+              </button>
+
+              <button
+                onClick={() => executeTrade('tdameritrade')}
+                className="w-full border-2 border-slate-200 p-4 hover:border-blue-900 hover:bg-blue-50 transition-all text-left group"
+                data-testid="trade-tdameritrade"
+              >
+                <div className="flex items-center justify-between">
+                  <div>
+                    <p className="font-bold text-slate-900 group-hover:text-blue-900">TD Ameritrade</p>
+                    <p className="text-xs text-slate-500">Full-service brokerage</p>
+                  </div>
+                  <ExternalLink className="w-4 h-4 text-slate-400 group-hover:text-blue-900" />
+                </div>
+              </button>
+
+              <button
+                onClick={() => executeTrade('etrade')}
+                className="w-full border-2 border-slate-200 p-4 hover:border-blue-900 hover:bg-blue-50 transition-all text-left group"
+                data-testid="trade-etrade"
+              >
+                <div className="flex items-center justify-between">
+                  <div>
+                    <p className="font-bold text-slate-900 group-hover:text-blue-900">E*TRADE</p>
+                    <p className="text-xs text-slate-500">Online investing platform</p>
+                  </div>
+                  <ExternalLink className="w-4 h-4 text-slate-400 group-hover:text-blue-900" />
+                </div>
+              </button>
+
+              <button
+                onClick={() => executeTrade('forex')}
+                className="w-full border-2 border-slate-200 p-4 hover:border-blue-900 hover:bg-blue-50 transition-all text-left group"
+                data-testid="trade-forex"
+              >
+                <div className="flex items-center justify-between">
+                  <div>
+                    <p className="font-bold text-slate-900 group-hover:text-blue-900">Forex.com</p>
+                    <p className="text-xs text-slate-500">Forex & CFD trading</p>
+                  </div>
+                  <ExternalLink className="w-4 h-4 text-slate-400 group-hover:text-blue-900" />
+                </div>
+              </button>
+            </div>
+
+            <button
+              onClick={() => setShowTradeModal(false)}
+              className="btn-secondary w-full"
+              data-testid="trade-cancel"
+            >
+              Cancel
+            </button>
+          </div>
+        </div>
+      )}
     </div>
   );
 };
