@@ -137,6 +137,38 @@ const Dashboard = () => {
     }
   };
 
+  const handleTradeClick = (trade, action) => {
+    setSelectedTrade({ ...trade, action });
+    setShowTradeModal(true);
+  };
+
+  const executeTrade = (platform) => {
+    const ticker = selectedTrade.ticker;
+    const action = selectedTrade.action;
+    
+    let tradeUrl = '';
+    switch(platform) {
+      case 'webull':
+        tradeUrl = `https://www.webull.com/quote/${ticker}`;
+        break;
+      case 'tdameritrade':
+        tradeUrl = `https://invest.tdameritrade.com/trade/stock/${ticker}`;
+        break;
+      case 'etrade':
+        tradeUrl = `https://us.etrade.com/trade/${ticker}`;
+        break;
+      case 'forex':
+        tradeUrl = `https://www.forex.com/en-us/trading-platforms/`;
+        break;
+      default:
+        tradeUrl = `https://www.google.com/search?q=${ticker}+stock+${action}`;
+    }
+    
+    window.open(tradeUrl, '_blank');
+    toast.success(`Opening ${action.toUpperCase()} order for ${ticker}...`);
+    setShowTradeModal(false);
+  };
+
   if (loading) {
     return (
       <div className="min-h-screen flex items-center justify-center bg-slate-50" data-testid="dashboard-loading">
