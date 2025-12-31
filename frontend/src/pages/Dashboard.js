@@ -16,6 +16,7 @@ const Dashboard = () => {
   const [filterTicker, setFilterTicker] = useState('');
   const [filterPolitician, setFilterPolitician] = useState('');
   const [filterType, setFilterType] = useState('');
+  const [filterParty, setFilterParty] = useState('');
   const [newsSearch, setNewsSearch] = useState('');
 
   const tradingPlatforms = [
