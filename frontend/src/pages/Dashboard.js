@@ -16,6 +16,23 @@ const Dashboard = () => {
   const [filterTicker, setFilterTicker] = useState('');
   const [filterPolitician, setFilterPolitician] = useState('');
   const [filterType, setFilterType] = useState('');
+  const [newsSearch, setNewsSearch] = useState('');
+
+  const tradingPlatforms = [
+    { name: 'Webull', url: 'https://www.webull.com', description: 'Commission-free trading' },
+    { name: 'Forex.com', url: 'https://www.forex.com', description: 'Forex & CFD trading' },
+    { name: 'TD Ameritrade', url: 'https://www.tdameritrade.com', description: 'Full-service brokerage' },
+    { name: 'E*TRADE', url: 'https://us.etrade.com', description: 'Online investing platform' },
+  ];
+
+  const newsOutlets = [
+    { name: 'Bloomberg', url: 'https://www.bloomberg.com/markets', icon: '📊' },
+    { name: 'CNBC', url: 'https://www.cnbc.com/markets/', icon: '📺' },
+    { name: 'Reuters Business', url: 'https://www.reuters.com/business/', icon: '📰' },
+    { name: 'MarketWatch', url: 'https://www.marketwatch.com', icon: '📈' },
+    { name: 'Financial Times', url: 'https://www.ft.com/markets', icon: '💼' },
+    { name: 'Wall Street Journal', url: 'https://www.wsj.com/markets', icon: '📄' },
+  ];
 
   useEffect(() => {
     fetchDashboardData();
