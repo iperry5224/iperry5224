@@ -42,15 +42,17 @@ const LandingPage = () => {
                 Make informed decisions based on the same intelligence that moves markets.
               </p>
 
-              <Link
-                to="/dashboard"
-                data-testid="hero-cta-button"
-                className="inline-flex items-center gap-3 bg-red-600 text-white hover:bg-red-700 px-8 py-4 font-bold text-lg uppercase tracking-wider transition-all"
-                style={{ boxShadow: '6px 6px 0px 0px rgba(0,0,0,1)' }}
-              >
-                Access Intelligence
-                <ArrowRight className="w-5 h-5" />
-              </Link>
+              <div className="flex justify-center">
+                <Link
+                  to="/dashboard"
+                  data-testid="hero-cta-button"
+                  className="inline-flex items-center gap-3 bg-red-600 text-white hover:bg-red-700 px-8 py-4 font-bold text-lg uppercase tracking-wider transition-all"
+                  style={{ boxShadow: '6px 6px 0px 0px rgba(0,0,0,1)' }}
+                >
+                  Access Intelligence
+                  <ArrowRight className="w-5 h-5" />
+                </Link>
+              </div>
             </motion.div>
 
             {/* Right Side - Trader Image */}
