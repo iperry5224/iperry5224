@@ -64,9 +64,9 @@ const LandingPage = () => {
                 <img 
                   src="https://images.unsplash.com/photo-1758691737644-ef8be18256c3?crop=entropy&cs=srgb&fm=jpg&ixid=M3w3NDk1ODF8MHwxfHNlYXJjaHwyfHxjb25maWRlbnQlMjBidXNpbmVzc21hbiUyMHN1aXQlMjBwcm9mZXNzaW9uYWwlMjBwb3J0cmFpdCUyMGxvb2tpbmclMjBjYW1lcmF8ZW58MHx8fHwxNzY3MjE3MjE5fDA&ixlib=rb-4.1.0&q=85"
                   alt="Professional Stock Trader"
-                  className="w-full h-auto border-4 border-slate-200 shadow-2xl"
+                  className="w-full h-auto border-4 border-slate-200 shadow-2xl relative z-10"
                 />
-                <div className="absolute -bottom-4 -right-4 bg-blue-900 text-white p-4 max-w-[200px]">
+                <div className="absolute -bottom-8 left-0 right-0 bg-blue-900 text-white p-4 z-0">
                   <p className="font-black font-primary text-xs uppercase">Real-Time Congressional Insights</p>
                   <p className="text-[10px] font-mono mt-1">Track every trade. Make smarter decisions.</p>
                 </div>
