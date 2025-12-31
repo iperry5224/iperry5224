@@ -33,7 +33,7 @@ const LandingPage = () => {
               animate={{ opacity: 1, x: 0 }}
               transition={{ duration: 0.8, delay: 0.2 }}
             >
-              <p className="text-4xl md:text-5xl lg:text-6xl font-mono tracking-wider text-blue-900 mb-8 font-black" data-testid="hero-tagline">
+              <p className="text-3xl md:text-4xl lg:text-5xl font-mono tracking-wider text-blue-900 mb-8 font-black whitespace-nowrap" data-testid="hero-tagline">
                 CONGRESSIONAL TRADING INTELLIGENCE
               </p>
 
