@@ -465,7 +465,12 @@ const Dashboard = () => {
                     className="block border-b border-slate-100 py-3 hover:bg-slate-50 transition-colors"
                     data-testid={`top-politician-${index}`}
                   >
-                    <div className="flex items-center justify-between">
+                    <div className="flex items-center gap-3">
+                      <img 
+                        src={`https://ui-avatars.com/api/?name=${encodeURIComponent(politician.name)}&size=40&background=1E3A8A&color=fff&bold=true`}
+                        alt={politician.name}
+                        className="w-10 h-10 rounded-full border-2 border-slate-200"
+                      />
                       <div className="flex-1">
                         <p className="font-bold text-slate-900 text-sm">{politician.name}</p>
                         <p className="text-xs text-slate-500 font-mono">{politician.party}</p>
