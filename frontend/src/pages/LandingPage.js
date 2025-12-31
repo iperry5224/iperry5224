@@ -31,7 +31,7 @@ const LandingPage = () => {
               </div>
             </div>
 
-            <h1 className="text-6xl md:text-8xl font-black font-primary tracking-tight uppercase text-white mb-6" data-testid="hero-title">
+            <h1 className="text-6xl md:text-8xl font-black font-mono tracking-tight uppercase text-white mb-6" data-testid="hero-title" style={{ fontFeatureSettings: "'zero' 1" }}>
               0ption23
             </h1>
             <p className="text-2xl md:text-3xl font-mono tracking-wider text-blue-100 mb-12" data-testid="hero-tagline">
