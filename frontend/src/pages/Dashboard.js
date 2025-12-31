@@ -1,7 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { Link } from 'react-router-dom';
 import { tradesAPI } from '../services/api';
-import { TrendingUp, TrendingDown, Activity, Users, DollarSign, ArrowUpRight, Search } from 'lucide-react';
+import { TrendingUp, TrendingDown, Activity, Users, DollarSign, ArrowUpRight, Search, ExternalLink, Newspaper } from 'lucide-react';
 import { toast } from 'sonner';
 import { motion } from 'framer-motion';
 
