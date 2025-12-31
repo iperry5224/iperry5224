@@ -18,6 +18,8 @@ const Dashboard = () => {
   const [filterType, setFilterType] = useState('');
   const [filterParty, setFilterParty] = useState('');
   const [newsSearch, setNewsSearch] = useState('');
+  const [showTradeModal, setShowTradeModal] = useState(false);
+  const [selectedTrade, setSelectedTrade] = useState(null);
 
   useEffect(() => {
     window.scrollTo(0, 0);
