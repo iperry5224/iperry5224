@@ -161,22 +161,28 @@ const Dashboard = () => {
                 
                 {/* Filters */}
                 <div className="grid grid-cols-1 md:grid-cols-4 gap-3" data-testid="trade-filters">
-                  <input
-                    type="text"
-                    placeholder="Ticker..."
+                  <select
                     value={filterTicker}
-                    onChange={(e) => setFilterTicker(e.target.value.toUpperCase())}
+                    onChange={(e) => setFilterTicker(e.target.value)}
                     className="input-field"
-                    data-testid="filter-ticker-input"
-                  />
-                  <input
-                    type="text"
-                    placeholder="Politician..."
+                    data-testid="filter-ticker-select"
+                  >
+                    <option value="">All Tickers</option>
+                    {allTickers.map((ticker, index) => (
+                      <option key={index} value={ticker}>{ticker}</option>
+                    ))}
+                  </select>
+                  <select
                     value={filterPolitician}
                     onChange={(e) => setFilterPolitician(e.target.value)}
                     className="input-field"
-                    data-testid="filter-politician-input"
-                  />
+                    data-testid="filter-politician-select"
+                  >
+                    <option value="">All Politicians</option>
+                    {allPoliticians.map((politician, index) => (
+                      <option key={index} value={politician.name}>{politician.name}</option>
+                    ))}
+                  </select>
                   <select
                     value={filterType}
                     onChange={(e) => setFilterType(e.target.value)}
