@@ -197,7 +197,7 @@ const Dashboard = () => {
                 <h2 className="text-2xl font-black font-primary uppercase tracking-tight text-slate-900 mb-4">Live Trades</h2>
                 
                 {/* Filters */}
-                <div className="grid grid-cols-1 md:grid-cols-4 gap-3" data-testid="trade-filters">
+                <div className="grid grid-cols-1 md:grid-cols-5 gap-3" data-testid="trade-filters">
                   <select
                     value={filterTicker}
                     onChange={(e) => setFilterTicker(e.target.value)}
@@ -219,6 +219,16 @@ const Dashboard = () => {
                     {allPoliticians.map((politician, index) => (
                       <option key={index} value={politician.name}>{politician.name}</option>
                     ))}
+                  </select>
+                  <select
+                    value={filterParty}
+                    onChange={(e) => setFilterParty(e.target.value)}
+                    className="input-field"
+                    data-testid="filter-party-select"
+                  >
+                    <option value="">All Parties</option>
+                    <option value="Republican">Republican</option>
+                    <option value="Democrat">Democrat</option>
                   </select>
                   <select
                     value={filterType}
