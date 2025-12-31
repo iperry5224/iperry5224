@@ -117,13 +117,29 @@ const LandingPage = () => {
               initial={{ opacity: 0, y: 20 }}
               whileInView={{ opacity: 1, y: 0 }}
               transition={{ delay: 0.1 }}
-              className="bg-white/10 backdrop-blur-sm border border-white/20 p-8 hover:bg-white/20 transition-all"
+              className="bg-white/10 backdrop-blur-sm border border-white/20 p-8 hover:bg-white/20 transition-all group"
               data-testid="feature-realtime"
             >
-              <div className="w-12 h-12 bg-white flex items-center justify-center mb-6">
-                <Eye className="w-6 h-6 text-blue-900" />
-              </div>
-              <h3 className="text-2xl font-black font-primary uppercase mb-4 text-white">Real-Time Tracking</h3>
+              <motion.div 
+                className="w-16 h-16 bg-white flex items-center justify-center mb-6 relative overflow-hidden"
+                whileHover={{ scale: 1.1, rotate: 5 }}
+                transition={{ type: "spring", stiffness: 300 }}
+              >
+                <motion.div
+                  animate={{ 
+                    scale: [1, 1.2, 1],
+                    opacity: [0.5, 0.8, 0.5]
+                  }}
+                  transition={{ 
+                    duration: 2,
+                    repeat: Infinity,
+                    ease: "easeInOut"
+                  }}
+                  className="absolute inset-0 bg-blue-400 blur-xl"
+                />
+                <Eye className="w-8 h-8 text-blue-900 relative z-10" />
+              </motion.div>
+              <h3 className="text-2xl font-black font-primary uppercase mb-4 text-white group-hover:text-blue-100 transition-colors">Real-Time Tracking</h3>
               <p className="text-blue-100 leading-relaxed">
                 Monitor congressional trades as they're filed. Never miss a significant market move from Capitol Hill.
               </p>
@@ -133,13 +149,39 @@ const LandingPage = () => {
               initial={{ opacity: 0, y: 20 }}
               whileInView={{ opacity: 1, y: 0 }}
               transition={{ delay: 0.2 }}
-              className="bg-white/10 backdrop-blur-sm border border-white/20 p-8 hover:bg-white/20 transition-all"
+              className="bg-white/10 backdrop-blur-sm border border-white/20 p-8 hover:bg-white/20 transition-all group"
               data-testid="feature-analysis"
             >
-              <div className="w-12 h-12 bg-white flex items-center justify-center mb-6">
-                <TrendingUp className="w-6 h-6 text-blue-900" />
-              </div>
-              <h3 className="text-2xl font-black font-primary uppercase mb-4 text-white">Deep Analysis</h3>
+              <motion.div 
+                className="w-16 h-16 bg-white flex items-center justify-center mb-6 relative overflow-hidden"
+                whileHover={{ scale: 1.1, rotate: -5 }}
+                transition={{ type: "spring", stiffness: 300 }}
+              >
+                <motion.div
+                  animate={{ 
+                    y: [0, -5, 0],
+                  }}
+                  transition={{ 
+                    duration: 1.5,
+                    repeat: Infinity,
+                    ease: "easeInOut"
+                  }}
+                  className="absolute inset-0 bg-green-400 blur-xl opacity-60"
+                />
+                <motion.div
+                  animate={{ 
+                    rotate: [0, 360]
+                  }}
+                  transition={{ 
+                    duration: 3,
+                    repeat: Infinity,
+                    ease: "linear"
+                  }}
+                >
+                  <TrendingUp className="w-8 h-8 text-blue-900 relative z-10" />
+                </motion.div>
+              </motion.div>
+              <h3 className="text-2xl font-black font-primary uppercase mb-4 text-white group-hover:text-blue-100 transition-colors">Deep Analysis</h3>
               <p className="text-blue-100 leading-relaxed">
                 Detailed breakdowns of trading patterns, stock performance, and congressional portfolio insights.
               </p>
@@ -149,13 +191,40 @@ const LandingPage = () => {
               initial={{ opacity: 0, y: 20 }}
               whileInView={{ opacity: 1, y: 0 }}
               transition={{ delay: 0.3 }}
-              className="bg-white/10 backdrop-blur-sm border border-white/20 p-8 hover:bg-white/20 transition-all"
+              className="bg-white/10 backdrop-blur-sm border border-white/20 p-8 hover:bg-white/20 transition-all group"
               data-testid="feature-alerts"
             >
-              <div className="w-12 h-12 bg-white flex items-center justify-center mb-6">
-                <Bell className="w-6 h-6 text-blue-900" />
-              </div>
-              <h3 className="text-2xl font-black font-primary uppercase mb-4 text-white">Smart Alerts</h3>
+              <motion.div 
+                className="w-16 h-16 bg-white flex items-center justify-center mb-6 relative overflow-hidden"
+                whileHover={{ scale: 1.1 }}
+                transition={{ type: "spring", stiffness: 300 }}
+              >
+                <motion.div
+                  animate={{ 
+                    scale: [1, 1.3, 1],
+                    opacity: [0.4, 0.7, 0.4]
+                  }}
+                  transition={{ 
+                    duration: 1,
+                    repeat: Infinity,
+                    ease: "easeInOut"
+                  }}
+                  className="absolute inset-0 bg-red-400 blur-xl"
+                />
+                <motion.div
+                  animate={{ 
+                    rotate: [-10, 10, -10]
+                  }}
+                  transition={{ 
+                    duration: 0.5,
+                    repeat: Infinity,
+                    ease: "easeInOut"
+                  }}
+                >
+                  <Bell className="w-8 h-8 text-blue-900 relative z-10" />
+                </motion.div>
+              </motion.div>
+              <h3 className="text-2xl font-black font-primary uppercase mb-4 text-white group-hover:text-blue-100 transition-colors">Smart Alerts</h3>
               <p className="text-blue-100 leading-relaxed">
                 Get notified when key politicians or stocks show significant trading activity.
               </p>
