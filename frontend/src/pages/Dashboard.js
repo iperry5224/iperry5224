@@ -35,6 +35,29 @@ const Dashboard = () => {
     { name: 'Wall Street Journal', url: 'https://www.wsj.com/markets', icon: '📄' },
   ];
 
+  const financialPodcasts = [
+    { name: 'The Dave Ramsey Show', host: 'Dave Ramsey', topic: 'Personal Finance' },
+    { name: 'Planet Money', host: 'NPR', topic: 'Economics' },
+    { name: 'Invest Like the Best', host: 'Patrick O\'Shaughnessy', topic: 'Investing' },
+    { name: 'Animal Spirits', host: 'Michael Batnick & Ben Carlson', topic: 'Markets & Life' },
+    { name: 'The Indicator', host: 'NPR', topic: 'Daily Economics' },
+    { name: 'Masters in Business', host: 'Barry Ritholtz', topic: 'Finance Leaders' },
+    { name: 'BiggerPockets Money', host: 'Mindy & Scott', topic: 'Financial Independence' },
+    { name: 'We Study Billionaires', host: 'The Investor\'s Podcast', topic: 'Value Investing' },
+    { name: 'Motley Fool Money', host: 'The Motley Fool', topic: 'Stock Market' },
+    { name: 'Chat With Traders', host: 'Aaron Fifield', topic: 'Trading Strategies' },
+    { name: 'The Money Guy Show', host: 'Brian Preston & Bo Hanson', topic: 'Wealth Building' },
+    { name: 'ChooseFI', host: 'Brad & Jonathan', topic: 'Financial Independence' },
+    { name: 'InvestED', host: 'Phil Town & Danielle Town', topic: 'Rule #1 Investing' },
+    { name: 'Afford Anything', host: 'Paula Pant', topic: 'Real Estate & Investing' },
+    { name: 'The Compound', host: 'Josh Brown & Michael Batnick', topic: 'Markets & Investing' },
+    { name: 'Rational Reminder', host: 'Ben Felix & Cameron Passmore', topic: 'Evidence-Based Investing' },
+    { name: 'Millennial Investing', host: 'Robert Leonard', topic: 'Stock Investing' },
+    { name: 'The Peter Schiff Show', host: 'Peter Schiff', topic: 'Economics & Gold' },
+    { name: 'So Money', host: 'Farnoosh Torabi', topic: 'Personal Finance' },
+    { name: 'Stacking Benjamins', host: 'Joe Saul-Sehy', topic: 'Money & Life' },
+  ];
+
   useEffect(() => {
     fetchDashboardData();
   }, []);
