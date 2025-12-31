@@ -33,7 +33,7 @@ const LandingPage = () => {
               animate={{ opacity: 1, x: 0 }}
               transition={{ duration: 0.8, delay: 0.2 }}
             >
-              <p className="text-2xl md:text-3xl font-mono tracking-wider text-blue-900 mb-8" data-testid="hero-tagline">
+              <p className="text-4xl md:text-5xl lg:text-6xl font-mono tracking-wider text-blue-900 mb-8 font-black" data-testid="hero-tagline">
                 CONGRESSIONAL TRADING INTELLIGENCE
               </p>
 
@@ -58,17 +58,17 @@ const LandingPage = () => {
               initial={{ opacity: 0, x: 30 }}
               animate={{ opacity: 1, x: 0 }}
               transition={{ duration: 0.8, delay: 0.4 }}
-              className="relative"
+              className="relative flex justify-center"
             >
-              <div className="relative">
+              <div className="relative w-[30%]">
                 <img 
                   src="https://images.unsplash.com/photo-1530431665051-1759268a2918?crop=entropy&cs=srgb&fm=jpg&ixid=M3w3NTY2NjZ8MHwxfHNlYXJjaHwxfHxwcm9mZXNzaW9uYWwlMjBidXNpbmVzc21hbiUyMHRyYWRlciUyMGdsYXNzZXMlMjBsb29raW5nJTIwYXQlMjBjYW1lcmElMjBwb3J0cmFpdHxlbnwwfHx8fDE3NjcyMTY3Mzh8MA&ixlib=rb-4.1.0&q=85"
                   alt="Professional Stock Trader"
                   className="w-full h-auto border-4 border-slate-200 shadow-2xl"
                 />
-                <div className="absolute -bottom-4 -right-4 bg-blue-900 text-white p-6 max-w-xs">
-                  <p className="font-black font-primary text-sm uppercase">Real-Time Congressional Insights</p>
-                  <p className="text-xs font-mono mt-2">Track every trade. Make smarter decisions.</p>
+                <div className="absolute -bottom-4 -right-4 bg-blue-900 text-white p-4 max-w-[200px]">
+                  <p className="font-black font-primary text-xs uppercase">Real-Time Congressional Insights</p>
+                  <p className="text-[10px] font-mono mt-1">Track every trade. Make smarter decisions.</p>
                 </div>
               </div>
             </motion.div>
