@@ -282,6 +282,7 @@ async def get_trades(
     politician: Optional[str] = Query(None),
     ticker: Optional[str] = Query(None),
     transaction_type: Optional[str] = Query(None),
+    party: Optional[str] = Query(None),
     limit: int = Query(100, le=500)
 ):
     """Get congressional trades with filtering"""
@@ -293,6 +294,8 @@ async def get_trades(
         query['ticker'] = ticker.upper()
     if transaction_type:
         query['transaction_type'] = transaction_type.lower()
+    if party:
+        query['politician_party'] = {'$regex': party, '$options': 'i'}
     
     trades = await db.trades.find(query, {'_id': 0}).sort('transaction_date', -1).limit(limit).to_list(length=limit)
     
