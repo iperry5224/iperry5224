@@ -1,6 +1,6 @@
 import React from 'react';
 import { Link, useLocation } from 'react-router-dom';
-import { Activity, TrendingUp, Users, Home } from 'lucide-react';
+import { TrendingUp, Users, Home } from 'lucide-react';
 
 const Navigation = () => {
   const location = useLocation();
@@ -11,13 +11,11 @@ const Navigation = () => {
     <nav className="h-16 bg-white border-b border-slate-200 flex items-center px-6 sticky top-0 z-50 backdrop-blur-md bg-white/80">
       <div className="container mx-auto flex items-center justify-between">
         <Link to="/dashboard" className="flex items-center gap-3" data-testid="nav-logo">
-          <div className="w-10 h-10 bg-blue-900 flex items-center justify-center">
-            <Activity className="w-6 h-6 text-white" />
-          </div>
-          <div>
-            <h1 className="text-xl font-black slashed-zero tracking-tight uppercase text-slate-900">0ption23</h1>
-            <p className="text-xs font-mono tracking-wider text-slate-500">CONGRESSIONAL TRADING INTELLIGENCE</p>
-          </div>
+          <img 
+            src="https://customer-assets.emergentagent.com/job_3301aad4-58ea-4eb2-a9c8-f5b14a960f64/artifacts/4m4xqpxx_option23_logo.png" 
+            alt="0ption23 Logo" 
+            className="h-12 w-auto"
+          />
         </Link>
 
         <div className="flex items-center gap-6">
