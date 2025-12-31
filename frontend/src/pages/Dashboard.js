@@ -304,25 +304,20 @@ const Dashboard = () => {
                 <h3 className="text-xl font-black font-primary uppercase tracking-tight text-slate-900">Trading Platforms</h3>
                 <p className="text-xs font-mono text-slate-500 mt-1">Execute Your Trades</p>
               </div>
-              <div className="p-4 space-y-2">
-                {tradingPlatforms.map((platform, index) => (
-                  <a
-                    key={index}
-                    href={platform.url}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="block border border-slate-200 p-3 hover:border-blue-900 hover:bg-slate-50 transition-colors group"
-                    data-testid={`trading-platform-${index}`}
-                  >
-                    <div className="flex items-center justify-between">
-                      <div>
-                        <p className="font-bold text-sm text-slate-900 group-hover:text-blue-900">{platform.name}</p>
-                        <p className="text-xs text-slate-500">{platform.description}</p>
-                      </div>
-                      <ExternalLink className="w-4 h-4 text-slate-400 group-hover:text-blue-900" />
-                    </div>
-                  </a>
-                ))}
+              <div className="p-4">
+                <select
+                  onChange={(e) => handlePlatformSelect(e.target.value)}
+                  className="input-field w-full"
+                  defaultValue=""
+                  data-testid="trading-platform-select"
+                >
+                  <option value="" disabled>Select a trading platform...</option>
+                  {tradingPlatforms.map((platform, index) => (
+                    <option key={index} value={platform.url}>
+                      {platform.name} - {platform.description}
+                    </option>
+                  ))}
+                </select>
               </div>
             </div>
 
