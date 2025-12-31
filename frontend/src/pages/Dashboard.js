@@ -88,6 +88,16 @@ const Dashboard = () => {
     fetchDashboardData();
   };
 
+  const handleNewsSearch = () => {
+    if (!newsSearch.trim()) {
+      toast.error('Please enter a search term');
+      return;
+    }
+    const searchUrl = `https://news.google.com/search?q=${encodeURIComponent(newsSearch + ' stock trading')}`;
+    window.open(searchUrl, '_blank');
+    toast.success(`Searching news for: ${newsSearch}`);
+  };
+
   const handlePlatformSelect = (url) => {
     if (url) {
       window.open(url, '_blank');
