@@ -73,6 +73,7 @@ const Dashboard = () => {
       if (filterTicker) filters.ticker = filterTicker;
       if (filterPolitician) filters.politician = filterPolitician;
       if (filterType) filters.transaction_type = filterType;
+      if (filterParty) filters.party = filterParty;
 
       const tradesData = await tradesAPI.getTrades(filters);
       setTrades(tradesData.trades);
@@ -86,6 +87,7 @@ const Dashboard = () => {
     setFilterTicker('');
     setFilterPolitician('');
     setFilterType('');
+    setFilterParty('');
     fetchDashboardData();
   };
 
