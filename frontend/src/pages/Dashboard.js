@@ -288,15 +288,22 @@ const Dashboard = () => {
                       data-testid={`trade-item-${index}`}
                     >
                       <div className="flex items-start justify-between">
-                        <div className="flex-1">
-                          <Link
-                            to={`/politician/${encodeURIComponent(trade.politician_name)}`}
-                            className="font-bold text-slate-900 hover:text-blue-900 transition-colors"
-                            data-testid={`trade-politician-link-${index}`}
-                          >
-                            {trade.politician_name}
-                          </Link>
-                          <p className="text-sm text-slate-500 font-mono">{trade.politician_party}</p>
+                        <div className="flex items-center gap-3 flex-1">
+                          <img 
+                            src={`https://ui-avatars.com/api/?name=${encodeURIComponent(trade.politician_name)}&size=48&background=1E3A8A&color=fff&bold=true`}
+                            alt={trade.politician_name}
+                            className="w-12 h-12 rounded-full border-2 border-slate-200"
+                          />
+                          <div>
+                            <Link
+                              to={`/politician/${encodeURIComponent(trade.politician_name)}`}
+                              className="font-bold text-slate-900 hover:text-blue-900 transition-colors"
+                              data-testid={`trade-politician-link-${index}`}
+                            >
+                              {trade.politician_name}
+                            </Link>
+                            <p className="text-sm text-slate-500 font-mono">{trade.politician_party}</p>
+                          </div>
                         </div>
                         <div className="text-right">
                           <Link
@@ -309,7 +316,7 @@ const Dashboard = () => {
                           <p className="text-sm text-slate-500">{trade.company_name}</p>
                         </div>
                       </div>
-                      <div className="flex items-center justify-between mt-3">
+                      <div className="flex items-center justify-between mt-3 ml-15">
                         <span
                           className={`px-3 py-1 text-xs font-bold font-mono uppercase ${
                             trade.transaction_type === 'buy'
