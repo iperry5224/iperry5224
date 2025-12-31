@@ -7,25 +7,32 @@ const LandingPage = () => {
   return (
     <div className="min-h-screen bg-slate-50">
       {/* Hero Section - White Background */}
-      <section className="relative min-h-screen flex items-center justify-center overflow-hidden bg-white">
+      <section className="relative min-h-screen flex flex-col items-center justify-center overflow-hidden bg-white pt-16">
         <div className="absolute inset-0 grid-pattern opacity-10"></div>
 
         <div className="relative z-10 container mx-auto px-8 py-20">
+          {/* Centered Logo at Top */}
+          <motion.div
+            initial={{ opacity: 0, y: -30 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.8 }}
+            className="text-center mb-16"
+            data-testid="hero-logo"
+          >
+            <img 
+              src="https://customer-assets.emergentagent.com/job_3301aad4-58ea-4eb2-a9c8-f5b14a960f64/artifacts/pi5x3re5_white_option23_notagline.png" 
+              alt="0ption23 Logo" 
+              className="h-96 w-auto mx-auto"
+            />
+          </motion.div>
+
           <div className="grid grid-cols-1 lg:grid-cols-2 gap-12 items-center">
             {/* Left Side - Content */}
             <motion.div
               initial={{ opacity: 0, x: -30 }}
               animate={{ opacity: 1, x: 0 }}
-              transition={{ duration: 0.8 }}
+              transition={{ duration: 0.8, delay: 0.2 }}
             >
-              <div className="mb-8" data-testid="hero-logo">
-                <img 
-                  src="https://customer-assets.emergentagent.com/job_3301aad4-58ea-4eb2-a9c8-f5b14a960f64/artifacts/pi5x3re5_white_option23_notagline.png" 
-                  alt="0ption23 Logo" 
-                  className="h-32 w-auto"
-                />
-              </div>
-
               <p className="text-2xl md:text-3xl font-mono tracking-wider text-blue-900 mb-8" data-testid="hero-tagline">
                 CONGRESSIONAL TRADING INTELLIGENCE
               </p>
@@ -50,12 +57,12 @@ const LandingPage = () => {
             <motion.div
               initial={{ opacity: 0, x: 30 }}
               animate={{ opacity: 1, x: 0 }}
-              transition={{ duration: 0.8, delay: 0.2 }}
+              transition={{ duration: 0.8, delay: 0.4 }}
               className="relative"
             >
               <div className="relative">
                 <img 
-                  src="https://images.unsplash.com/photo-1657727534685-36b09f84e193?crop=entropy&cs=srgb&fm=jpg&ixid=M3w3NTY2Nzh8MHwxfHNlYXJjaHwyfHxidXNpbmVzc21hbiUyMGZpbmFuY2lhbCUyMGFuYWx5c3QlMjB0cmFkaW5nJTIwZGVzayUyMGNvbXB1dGVyfGVufDB8fHx8MTc2NzIxNjUzMnww&ixlib=rb-4.1.0&q=85"
+                  src="https://images.unsplash.com/photo-1530431665051-1759268a2918?crop=entropy&cs=srgb&fm=jpg&ixid=M3w3NTY2NjZ8MHwxfHNlYXJjaHwxfHxwcm9mZXNzaW9uYWwlMjBidXNpbmVzc21hbiUyMHRyYWRlciUyMGdsYXNzZXMlMjBsb29raW5nJTIwYXQlMjBjYW1lcmElMjBwb3J0cmFpdHxlbnwwfHx8fDE3NjcyMTY3Mzh8MA&ixlib=rb-4.1.0&q=85"
                   alt="Professional Stock Trader"
                   className="w-full h-auto border-4 border-slate-200 shadow-2xl"
                 />
