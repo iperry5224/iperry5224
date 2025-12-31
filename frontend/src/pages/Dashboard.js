@@ -355,16 +355,17 @@ const Dashboard = () => {
                         </div>
                       </div>
                       <div className="flex items-center justify-between mt-3 ml-15">
-                        <span
-                          className={`px-3 py-1 text-xs font-bold font-mono uppercase ${
+                        <button
+                          onClick={() => handleTradeClick(trade, trade.transaction_type)}
+                          className={`px-3 py-1 text-xs font-bold font-mono uppercase cursor-pointer transition-all hover:scale-105 ${
                             trade.transaction_type === 'buy'
-                              ? 'bg-blue-100 text-blue-900'
-                              : 'bg-red-100 text-red-900'
+                              ? 'bg-blue-100 text-blue-900 hover:bg-blue-200'
+                              : 'bg-red-100 text-red-900 hover:bg-red-200'
                           }`}
                           data-testid={`trade-type-${index}`}
                         >
                           {trade.transaction_type}
-                        </span>
+                        </button>
                         <div className="text-right">
                           <p className="text-sm font-mono text-slate-600">{trade.amount}</p>
                           <p className="text-xs text-slate-400 font-mono">{trade.transaction_date}</p>
