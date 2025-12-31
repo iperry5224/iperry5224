@@ -62,6 +62,22 @@ class CongressionalActivity(BaseModel):
     politicians_trading: List[str]
     recent_activity: List[Dict]
 
+class Alert(BaseModel):
+    alert_type: str
+    politician_name: Optional[str] = None
+    ticker: Optional[str] = None
+    transaction_type: Optional[str] = None
+    min_amount: Optional[str] = None
+    active: bool = True
+    created_at: Optional[str] = None
+
+class AlertCreate(BaseModel):
+    alert_type: str
+    politician_name: Optional[str] = None
+    ticker: Optional[str] = None
+    transaction_type: Optional[str] = None
+    min_amount: Optional[str] = None
+
 @asynccontextmanager
 async def lifespan(app: FastAPI):
     global client, db
@@ -145,6 +161,39 @@ async def fetch_stock_quote(symbol: str):
         logger.error(f"Error fetching stock quote for {symbol}: {e}")
         return None
 
+async def check_alerts(trade_doc: dict):
+    """Check if any alerts match the new trade"""
+    alerts = await db.alerts.find({'active': True}).to_list(length=1000)
+    
+    triggered_alerts = []
+    for alert in alerts:
+        matched = False
+        
+        if alert['alert_type'] == 'politician':
+            if alert.get('politician_name', '').lower() in trade_doc['politician_name'].lower():
+                matched = True
+        
+        elif alert['alert_type'] == 'ticker':
+            if alert.get('ticker', '').upper() == trade_doc['ticker'].upper():
+                matched = True
+        
+        elif alert['alert_type'] == 'transaction_type':
+            if alert.get('transaction_type', '').lower() == trade_doc['transaction_type'].lower():
+                matched = True
+        
+        if matched:
+            triggered_alerts.append({
+                'alert_id': str(alert['_id']),
+                'alert_type': alert['alert_type'],
+                'trade': trade_doc,
+                'triggered_at': datetime.now(timezone.utc).isoformat()
+            })
+    
+    if triggered_alerts:
+        for triggered in triggered_alerts:
+            await db.triggered_alerts.insert_one(triggered)
+        logger.info(f"Triggered {len(triggered_alerts)} alerts for trade: {trade_doc['politician_name']} - {trade_doc['ticker']}")
+
 async def sync_congressional_trades():
     """Background task to sync congressional trades"""
     await asyncio.sleep(5)
@@ -210,6 +259,7 @@ async def sync_congressional_trades():
                     
                     if not existing:
                         await db.trades.insert_one(trade_doc)
+                        await check_alerts(trade_doc)
                 
                 logger.info(f"Synced {len(trades_data)} congressional trades")
             
@@ -419,6 +469,54 @@ async def get_statistics():
         'most_active_politician': most_active[0]['_id'] if most_active else 'N/A',
         'most_traded_stock': most_traded[0]['_id'] if most_traded else 'N/A'
     }
+
+# Alert endpoints
+@api_router.post("/alerts")
+async def create_alert(alert: AlertCreate):
+    """Create a new alert"""
+    alert_doc = alert.model_dump()
+    alert_doc['active'] = True
+    alert_doc['created_at'] = datetime.now(timezone.utc).isoformat()
+    
+    result = await db.alerts.insert_one(alert_doc)
+    alert_doc['_id'] = str(result.inserted_id)
+    
+    return {"message": "Alert created successfully", "alert_id": str(result.inserted_id), "alert": alert_doc}
+
+@api_router.get("/alerts")
+async def get_alerts():
+    """Get all active alerts"""
+    alerts = await db.alerts.find({'active': True}).to_list(length=100)
+    
+    for alert in alerts:
+        alert['_id'] = str(alert['_id'])
+    
+    return {"alerts": alerts, "count": len(alerts)}
+
+@api_router.delete("/alerts/{alert_id}")
+async def delete_alert(alert_id: str):
+    """Delete an alert"""
+    from bson import ObjectId
+    
+    try:
+        result = await db.alerts.delete_one({'_id': ObjectId(alert_id)})
+        
+        if result.deleted_count == 0:
+            raise HTTPException(status_code=404, detail="Alert not found")
+        
+        return {"message": "Alert deleted successfully"}
+    except Exception as e:
+        raise HTTPException(status_code=400, detail=str(e))
+
+@api_router.get("/alerts/triggered")
+async def get_triggered_alerts(limit: int = Query(50, le=200)):
+    """Get recently triggered alerts"""
+    triggered = await db.triggered_alerts.find().sort('triggered_at', -1).limit(limit).to_list(length=limit)
+    
+    for item in triggered:
+        item['_id'] = str(item['_id'])
+    
+    return {"triggered_alerts": triggered, "count": len(triggered)}
 
 app.include_router(api_router)
 
