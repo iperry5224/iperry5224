@@ -58,7 +58,7 @@ const LandingPage = () => {
               initial={{ opacity: 0, x: 30 }}
               animate={{ opacity: 1, x: 0 }}
               transition={{ duration: 0.8, delay: 0.4 }}
-              className="relative flex justify-center"
+              className="relative flex justify-center mb-16"
             >
               <div className="relative w-[30%]">
                 <img 
@@ -66,7 +66,7 @@ const LandingPage = () => {
                   alt="Professional Stock Trader"
                   className="w-full h-auto border-4 border-slate-200 shadow-2xl relative z-10"
                 />
-                <div className="absolute -bottom-8 left-0 right-0 bg-blue-900 text-white p-4 z-0">
+                <div className="absolute -bottom-16 left-0 right-0 bg-blue-900 text-white p-4 z-0">
                   <p className="font-black font-primary text-xs uppercase">Real-Time Congressional Insights</p>
                   <p className="text-[10px] font-mono mt-1">Track every trade. Make smarter decisions.</p>
                 </div>
