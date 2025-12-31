@@ -15,7 +15,7 @@ const Navigation = () => {
             <Activity className="w-6 h-6 text-white" />
           </div>
           <div>
-            <h1 className="text-xl font-black font-primary tracking-tight uppercase text-slate-900">0ption23</h1>
+            <h1 className="text-xl font-black font-mono tracking-tight uppercase text-slate-900" style={{ fontFeatureSettings: "'zero' 1" }}>0ption23</h1>
             <p className="text-xs font-mono tracking-wider text-slate-500">CONGRESSIONAL TRADING INTELLIGENCE</p>
           </div>
         </Link>
