@@ -1,0 +1,317 @@
+import React, { useState, useEffect } from 'react';
+import { Link } from 'react-router-dom';
+import { tradesAPI } from '../services/api';
+import { TrendingUp, TrendingDown, Activity, Users, DollarSign, ArrowUpRight, Search } from 'lucide-react';
+import { toast } from 'sonner';
+import { motion } from 'framer-motion';
+
+const Dashboard = () => {
+  const [statistics, setStatistics] = useState(null);
+  const [trades, setTrades] = useState([]);
+  const [trendingStocks, setTrendingStocks] = useState([]);
+  const [topPoliticians, setTopPoliticians] = useState([]);
+  const [loading, setLoading] = useState(true);
+  const [filterTicker, setFilterTicker] = useState('');
+  const [filterPolitician, setFilterPolitician] = useState('');
+  const [filterType, setFilterType] = useState('');
+
+  useEffect(() => {
+    fetchDashboardData();
+  }, []);
+
+  const fetchDashboardData = async () => {
+    try {
+      setLoading(true);
+      const [statsData, tradesData, stocksData, politiciansData] = await Promise.all([
+        tradesAPI.getStatistics(),
+        tradesAPI.getTrades({ limit: 50 }),
+        tradesAPI.getTrendingStocks(),
+        tradesAPI.getPoliticians(10),
+      ]);
+
+      setStatistics(statsData);
+      setTrades(tradesData.trades);
+      setTrendingStocks(stocksData.stocks);
+      setTopPoliticians(politiciansData.politicians);
+    } catch (error) {
+      console.error('Error fetching dashboard data:', error);
+      toast.error('Failed to load dashboard data');
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  const handleFilter = async () => {
+    try {
+      const filters = {};
+      if (filterTicker) filters.ticker = filterTicker;
+      if (filterPolitician) filters.politician = filterPolitician;
+      if (filterType) filters.transaction_type = filterType;
+
+      const tradesData = await tradesAPI.getTrades(filters);
+      setTrades(tradesData.trades);
+      toast.success('Filters applied');
+    } catch (error) {
+      toast.error('Failed to apply filters');
+    }
+  };
+
+  const clearFilters = () => {
+    setFilterTicker('');
+    setFilterPolitician('');
+    setFilterType('');
+    fetchDashboardData();
+  };
+
+  if (loading) {
+    return (
+      <div className="min-h-screen flex items-center justify-center bg-slate-50" data-testid="dashboard-loading">
+        <div className="text-center">
+          <Activity className="w-12 h-12 text-blue-900 animate-pulse mx-auto mb-4" />
+          <p className="font-mono text-slate-600 uppercase tracking-wider">Loading Intelligence...</p>
+        </div>
+      </div>
+    );
+  }
+
+  return (
+    <div className="min-h-screen bg-slate-50" data-testid="dashboard">
+      <div className="container mx-auto px-6 py-8">
+        {/* Header */}
+        <div className="mb-8">
+          <h1 className="text-4xl md:text-5xl font-black font-primary uppercase tracking-tight text-slate-900 mb-2">
+            Trading Intelligence
+          </h1>
+          <p className="font-mono text-sm text-slate-500 uppercase tracking-wider">Live Congressional Activity</p>
+        </div>
+
+        {/* Statistics Cards */}
+        <div className="grid grid-cols-1 md:grid-cols-4 gap-6 mb-8">
+          <motion.div
+            initial={{ opacity: 0, y: 20 }}
+            animate={{ opacity: 1, y: 0 }}
+            className="bg-white p-6 border-l-4 border-blue-900 shadow-sm"
+            data-testid="stat-total-trades"
+          >
+            <div className="flex items-center justify-between mb-2">
+              <p className="font-mono text-xs uppercase tracking-wider text-slate-500">Total Trades</p>
+              <Activity className="w-5 h-5 text-blue-900" />
+            </div>
+            <p className="text-3xl font-bold font-mono text-slate-900">{statistics?.total_trades || 0}</p>
+          </motion.div>
+
+          <motion.div
+            initial={{ opacity: 0, y: 20 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ delay: 0.1 }}
+            className="bg-white p-6 border-l-4 border-blue-600 shadow-sm"
+            data-testid="stat-recent-trades"
+          >
+            <div className="flex items-center justify-between mb-2">
+              <p className="font-mono text-xs uppercase tracking-wider text-slate-500">24H Activity</p>
+              <TrendingUp className="w-5 h-5 text-blue-600" />
+            </div>
+            <p className="text-3xl font-bold font-mono text-slate-900">{statistics?.recent_trades_24h || 0}</p>
+          </motion.div>
+
+          <motion.div
+            initial={{ opacity: 0, y: 20 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ delay: 0.2 }}
+            className="bg-white p-6 border-l-4 border-green-600 shadow-sm"
+            data-testid="stat-buy-count"
+          >
+            <div className="flex items-center justify-between mb-2">
+              <p className="font-mono text-xs uppercase tracking-wider text-slate-500">Buys</p>
+              <ArrowUpRight className="w-5 h-5 text-green-600" />
+            </div>
+            <p className="text-3xl font-bold font-mono text-slate-900">{statistics?.buy_count || 0}</p>
+          </motion.div>
+
+          <motion.div
+            initial={{ opacity: 0, y: 20 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ delay: 0.3 }}
+            className="bg-white p-6 border-l-4 border-red-600 shadow-sm"
+            data-testid="stat-sell-count"
+          >
+            <div className="flex items-center justify-between mb-2">
+              <p className="font-mono text-xs uppercase tracking-wider text-slate-500">Sells</p>
+              <TrendingDown className="w-5 h-5 text-red-600" />
+            </div>
+            <p className="text-3xl font-bold font-mono text-slate-900">{statistics?.sell_count || 0}</p>
+          </motion.div>
+        </div>
+
+        {/* Main Content Grid */}
+        <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
+          {/* Trades Feed */}
+          <div className="lg:col-span-2">
+            <div className="bg-white border border-slate-200 mb-6">
+              <div className="border-b border-slate-200 p-6">
+                <h2 className="text-2xl font-black font-primary uppercase tracking-tight text-slate-900 mb-4">Live Trades</h2>
+                
+                {/* Filters */}
+                <div className="grid grid-cols-1 md:grid-cols-4 gap-3" data-testid="trade-filters">
+                  <input
+                    type="text"
+                    placeholder="Ticker..."
+                    value={filterTicker}
+                    onChange={(e) => setFilterTicker(e.target.value.toUpperCase())}
+                    className="input-field"
+                    data-testid="filter-ticker-input"
+                  />
+                  <input
+                    type="text"
+                    placeholder="Politician..."
+                    value={filterPolitician}
+                    onChange={(e) => setFilterPolitician(e.target.value)}
+                    className="input-field"
+                    data-testid="filter-politician-input"
+                  />
+                  <select
+                    value={filterType}
+                    onChange={(e) => setFilterType(e.target.value)}
+                    className="input-field"
+                    data-testid="filter-type-select"
+                  >
+                    <option value="">All Types</option>
+                    <option value="buy">Buy</option>
+                    <option value="sell">Sell</option>
+                  </select>
+                  <div className="flex gap-2">
+                    <button onClick={handleFilter} className="btn-primary flex-1" data-testid="apply-filter-button">
+                      <Search className="w-4 h-4 inline mr-1" />
+                      Filter
+                    </button>
+                    <button onClick={clearFilters} className="btn-secondary" data-testid="clear-filter-button">
+                      Clear
+                    </button>
+                  </div>
+                </div>
+              </div>
+
+              <div className="max-h-[600px] overflow-y-auto" data-testid="trades-list">
+                {trades.length === 0 ? (
+                  <div className="p-8 text-center text-slate-500">
+                    <p className="font-mono">No trades found</p>
+                  </div>
+                ) : (
+                  trades.map((trade, index) => (
+                    <div
+                      key={index}
+                      className="border-b border-slate-100 p-4 hover:bg-slate-50 transition-colors"
+                      data-testid={`trade-item-${index}`}
+                    >
+                      <div className="flex items-start justify-between">
+                        <div className="flex-1">
+                          <Link
+                            to={`/politician/${encodeURIComponent(trade.politician_name)}`}
+                            className="font-bold text-slate-900 hover:text-blue-900 transition-colors"
+                            data-testid={`trade-politician-link-${index}`}
+                          >
+                            {trade.politician_name}
+                          </Link>
+                          <p className="text-sm text-slate-500 font-mono">{trade.politician_party}</p>
+                        </div>
+                        <div className="text-right">
+                          <Link
+                            to={`/stock/${trade.ticker}`}
+                            className="font-mono font-bold text-blue-900 hover:underline"
+                            data-testid={`trade-ticker-link-${index}`}
+                          >
+                            {trade.ticker}
+                          </Link>
+                          <p className="text-sm text-slate-500">{trade.company_name}</p>
+                        </div>
+                      </div>
+                      <div className="flex items-center justify-between mt-3">
+                        <span
+                          className={`px-3 py-1 text-xs font-bold font-mono uppercase ${
+                            trade.transaction_type === 'buy'
+                              ? 'bg-blue-100 text-blue-900'
+                              : 'bg-red-100 text-red-900'
+                          }`}
+                          data-testid={`trade-type-${index}`}
+                        >
+                          {trade.transaction_type}
+                        </span>
+                        <div className="text-right">
+                          <p className="text-sm font-mono text-slate-600">{trade.amount}</p>
+                          <p className="text-xs text-slate-400 font-mono">{trade.transaction_date}</p>
+                        </div>
+                      </div>
+                    </div>
+                  ))
+                )}
+              </div>
+            </div>
+          </div>
+
+          {/* Sidebar */}
+          <div className="space-y-6">
+            {/* Trending Stocks */}
+            <div className="bg-white border border-slate-200" data-testid="trending-stocks-section">
+              <div className="border-b border-slate-200 p-6">
+                <h3 className="text-xl font-black font-primary uppercase tracking-tight text-slate-900">Trending Stocks</h3>
+                <p className="text-xs font-mono text-slate-500 mt-1">Most Traded by Congress</p>
+              </div>
+              <div className="p-4">
+                {trendingStocks.slice(0, 10).map((stock, index) => (
+                  <Link
+                    key={index}
+                    to={`/stock/${stock.ticker}`}
+                    className="block border-b border-slate-100 py-3 hover:bg-slate-50 transition-colors"
+                    data-testid={`trending-stock-${index}`}
+                  >
+                    <div className="flex items-center justify-between">
+                      <div>
+                        <p className="font-mono font-bold text-blue-900">{stock.ticker}</p>
+                        <p className="text-xs text-slate-500 truncate">{stock.company_name}</p>
+                      </div>
+                      <div className="text-right">
+                        <p className="font-mono font-bold text-sm text-slate-900">{stock.total_trades}</p>
+                        <p className="text-xs text-slate-500">trades</p>
+                      </div>
+                    </div>
+                  </Link>
+                ))}
+              </div>
+            </div>
+
+            {/* Top Politicians */}
+            <div className="bg-white border border-slate-200" data-testid="top-politicians-section">
+              <div className="border-b border-slate-200 p-6">
+                <h3 className="text-xl font-black font-primary uppercase tracking-tight text-slate-900">Most Active</h3>
+                <p className="text-xs font-mono text-slate-500 mt-1">Top Trading Politicians</p>
+              </div>
+              <div className="p-4">
+                {topPoliticians.map((politician, index) => (
+                  <Link
+                    key={index}
+                    to={`/politician/${encodeURIComponent(politician.name)}`}
+                    className="block border-b border-slate-100 py-3 hover:bg-slate-50 transition-colors"
+                    data-testid={`top-politician-${index}`}
+                  >
+                    <div className="flex items-center justify-between">
+                      <div className="flex-1">
+                        <p className="font-bold text-slate-900 text-sm">{politician.name}</p>
+                        <p className="text-xs text-slate-500 font-mono">{politician.party}</p>
+                      </div>
+                      <div className="text-right">
+                        <p className="font-mono font-bold text-sm text-slate-900">{politician.total_trades}</p>
+                        <p className="text-xs text-slate-500">trades</p>
+                      </div>
+                    </div>
+                  </Link>
+                ))}
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+};
+
+export default Dashboard;
