@@ -21,6 +21,36 @@ const Dashboard = () => {
   const [showTradeModal, setShowTradeModal] = useState(false);
   const [selectedTrade, setSelectedTrade] = useState(null);
 
+  // Comprehensive list of all U.S. politicians
+  const allUSPoliticians = [
+    'Nancy Pelosi', 'Kevin McCarthy', 'Hakeem Jeffries', 'Steve Scalise',
+    'Jim Jordan', 'Katherine Clark', 'Pete Aguilar', 'Tom Emmer',
+    'Josh Gottheimer', 'Dan Crenshaw', 'Tommy Tuberville', 'Mark Green',
+    'Marjorie Taylor Greene', 'Brian Higgins', 'Gary Peters', 'Rick Scott',
+    'Mitch McConnell', 'Chuck Schumer', 'John Thune', 'Dick Durbin',
+    'Lindsey Graham', 'Ron Wyden', 'Patty Murray', 'Susan Collins',
+    'Mitt Romney', 'Kyrsten Sinema', 'Joe Manchin', 'Bernie Sanders',
+    'Elizabeth Warren', 'Ted Cruz', 'Marco Rubio', 'Tim Scott',
+    'Cory Booker', 'Amy Klobuchar', 'Raphael Warnock', 'Jon Ossoff',
+    'Mark Kelly', 'John Fetterman', 'Katie Porter', 'Alexandria Ocasio-Cortez',
+    'Ilhan Omar', 'Rashida Tlaib', 'Ayanna Pressley', 'Adam Schiff',
+    'Jamie Raskin', 'Ro Khanna', 'Matt Gaetz', 'Lauren Boebert',
+    'Paul Ryan', 'Liz Cheney', 'Elise Stefanik', 'Kevin Hern',
+    'Mike Johnson', 'Chip Roy', 'Byron Donalds', 'Jim Banks',
+    'Virginia Foxx', 'French Hill', 'Andy Barr', 'Blaine Luetkemeyer',
+    'Patrick McHenry', 'Bill Huizenga', 'Ann Wagner', 'Frank Lucas',
+    'Glenn Thompson', 'David Scott', 'Sanford Bishop', 'Jim Costa',
+    'Alma Adams', 'Terri Sewell', 'Sean Casten', 'Brad Sherman',
+    'Maxine Waters', 'Ed Perlmutter', 'Bill Foster', 'Josh Harder',
+    'Debbie Wasserman Schultz', 'Kathy Castor', 'Stephanie Murphy', 'Val Demings',
+    'Darren Soto', 'Ted Deutch', 'Lois Frankel', 'Frederica Wilson',
+    'Alcee Hastings', 'Sheila Jackson Lee', 'Al Green', 'Lizzie Fletcher',
+    'Colin Allred', 'Marc Veasey', 'Eddie Bernice Johnson', 'Michael McCaul',
+    'John Carter', 'Roger Williams', 'Pete Sessions', 'Kenny Marchant',
+    'Ron Wright', 'Kay Granger', 'Mac Thornberry', 'Randy Weber',
+    'Brian Babin', 'Louie Gohmert', 'John Ratcliffe', 'Van Taylor',
+  ].sort();
+
   useEffect(() => {
     window.scrollTo(0, 0);
   }, []);
