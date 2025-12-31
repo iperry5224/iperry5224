@@ -1,6 +1,6 @@
 import React from 'react';
 import { Link } from 'react-router-dom';
-import { Activity, TrendingUp, Users, Bell, ArrowRight, Eye, Shield } from 'lucide-react';
+import { TrendingUp, Users, Bell, ArrowRight, Eye, Shield } from 'lucide-react';
 import { motion } from 'framer-motion';
 
 const LandingPage = () => {
@@ -26,14 +26,12 @@ const LandingPage = () => {
             className="text-center"
           >
             <div className="inline-flex items-center gap-3 mb-8" data-testid="hero-logo">
-              <div className="w-16 h-16 bg-white flex items-center justify-center">
-                <Activity className="w-10 h-10 text-blue-900" />
-              </div>
+              <img 
+                src="https://customer-assets.emergentagent.com/job_3301aad4-58ea-4eb2-a9c8-f5b14a960f64/artifacts/4m4xqpxx_option23_logo.png" 
+                alt="0ption23 Logo" 
+                className="h-48 w-auto"
+              />
             </div>
-
-            <h1 className="text-6xl md:text-8xl font-black slashed-zero tracking-tight uppercase text-white mb-6" data-testid="hero-title">
-              0ption23
-            </h1>
             <p className="text-2xl md:text-3xl font-mono tracking-wider text-blue-100 mb-12" data-testid="hero-tagline">
               CONGRESSIONAL TRADING INTELLIGENCE
             </p>
