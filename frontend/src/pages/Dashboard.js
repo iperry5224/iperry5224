@@ -922,34 +922,62 @@ const Dashboard = () => {
 
                 {/* Key Trading Terms */}
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                  <div className="bg-blue-50 border border-blue-200 p-4">
+                  <a 
+                    href="https://www.investopedia.com/terms/b/bullmarket.asp" 
+                    target="_blank" 
+                    rel="noopener noreferrer"
+                    className="bg-blue-50 border border-blue-200 p-4 hover:bg-blue-100 hover:border-blue-300 transition-colors group"
+                  >
                     <h4 className="font-bold text-blue-900 mb-2 flex items-center gap-2">
                       <BookOpen className="w-4 h-4" />
                       Bull Market
+                      <ExternalLink className="w-3 h-3 opacity-0 group-hover:opacity-100 transition-opacity" />
                     </h4>
                     <p className="text-sm text-slate-600">Extended period of rising stock prices, typically 20%+ above recent lows.</p>
-                  </div>
-                  <div className="bg-blue-50 border border-blue-200 p-4">
+                    <span className="text-xs text-blue-600 mt-2 inline-block">Learn more →</span>
+                  </a>
+                  <a 
+                    href="https://www.investopedia.com/terms/b/bearmarket.asp" 
+                    target="_blank" 
+                    rel="noopener noreferrer"
+                    className="bg-blue-50 border border-blue-200 p-4 hover:bg-blue-100 hover:border-blue-300 transition-colors group"
+                  >
                     <h4 className="font-bold text-blue-900 mb-2 flex items-center gap-2">
                       <BookOpen className="w-4 h-4" />
                       Bear Market
+                      <ExternalLink className="w-3 h-3 opacity-0 group-hover:opacity-100 transition-opacity" />
                     </h4>
                     <p className="text-sm text-slate-600">Declining market with prices falling 20%+ from recent highs.</p>
-                  </div>
-                  <div className="bg-blue-50 border border-blue-200 p-4">
+                    <span className="text-xs text-blue-600 mt-2 inline-block">Learn more →</span>
+                  </a>
+                  <a 
+                    href="https://www.investopedia.com/terms/d/daytrader.asp" 
+                    target="_blank" 
+                    rel="noopener noreferrer"
+                    className="bg-blue-50 border border-blue-200 p-4 hover:bg-blue-100 hover:border-blue-300 transition-colors group"
+                  >
                     <h4 className="font-bold text-blue-900 mb-2 flex items-center gap-2">
                       <BookOpen className="w-4 h-4" />
                       Day Trading
+                      <ExternalLink className="w-3 h-3 opacity-0 group-hover:opacity-100 transition-opacity" />
                     </h4>
                     <p className="text-sm text-slate-600">Buying and selling securities within the same trading day.</p>
-                  </div>
-                  <div className="bg-blue-50 border border-blue-200 p-4">
+                    <span className="text-xs text-blue-600 mt-2 inline-block">Learn more →</span>
+                  </a>
+                  <a 
+                    href="https://www.investopedia.com/terms/s/stop-lossorder.asp" 
+                    target="_blank" 
+                    rel="noopener noreferrer"
+                    className="bg-blue-50 border border-blue-200 p-4 hover:bg-blue-100 hover:border-blue-300 transition-colors group"
+                  >
                     <h4 className="font-bold text-blue-900 mb-2 flex items-center gap-2">
                       <BookOpen className="w-4 h-4" />
                       Stop Loss
+                      <ExternalLink className="w-3 h-3 opacity-0 group-hover:opacity-100 transition-opacity" />
                     </h4>
                     <p className="text-sm text-slate-600">Order to sell a security when it reaches a certain price to limit losses.</p>
-                  </div>
+                    <span className="text-xs text-blue-600 mt-2 inline-block">Learn more →</span>
+                  </a>
                 </div>
               </div>
             </div>
