@@ -329,7 +329,7 @@ const Dashboard = () => {
                 <div className="grid grid-cols-1 md:grid-cols-5 gap-3" data-testid="trade-filters">
                   <select
                     value={filterTicker}
-                    onChange={(e) => setFilterTicker(e.target.value)}
+                    onChange={(e) => handleFilterChange('ticker', e.target.value)}
                     className="input-field"
                     data-testid="filter-ticker-select"
                   >
@@ -340,7 +340,7 @@ const Dashboard = () => {
                   </select>
                   <select
                     value={filterPolitician}
-                    onChange={(e) => setFilterPolitician(e.target.value)}
+                    onChange={(e) => handleFilterChange('politician', e.target.value)}
                     className="input-field"
                     data-testid="filter-politician-select"
                   >
@@ -351,7 +351,7 @@ const Dashboard = () => {
                   </select>
                   <select
                     value={filterParty}
-                    onChange={(e) => setFilterParty(e.target.value)}
+                    onChange={(e) => handleFilterChange('party', e.target.value)}
                     className="input-field"
                     data-testid="filter-party-select"
                   >
@@ -361,7 +361,7 @@ const Dashboard = () => {
                   </select>
                   <select
                     value={filterType}
-                    onChange={(e) => setFilterType(e.target.value)}
+                    onChange={(e) => handleFilterChange('type', e.target.value)}
                     className="input-field"
                     data-testid="filter-type-select"
                   >
@@ -369,15 +369,9 @@ const Dashboard = () => {
                     <option value="buy">Buy</option>
                     <option value="sell">Sell</option>
                   </select>
-                  <div className="flex gap-2">
-                    <button onClick={handleFilter} className="btn-primary flex-1" data-testid="apply-filter-button">
-                      <Search className="w-4 h-4 inline mr-1" />
-                      Filter
-                    </button>
-                    <button onClick={clearFilters} className="btn-secondary" data-testid="clear-filter-button">
-                      Clear
-                    </button>
-                  </div>
+                  <button onClick={clearFilters} className="btn-secondary w-full" data-testid="clear-filter-button">
+                    Clear Filters
+                  </button>
                 </div>
               </div>
 
