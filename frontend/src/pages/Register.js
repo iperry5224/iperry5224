@@ -54,13 +54,6 @@ const Register = () => {
           </Link>
           <p className="text-sm font-mono text-slate-500">Create your account</p>
         </div>
-            </div>
-            <span className="text-2xl font-black font-primary uppercase tracking-tight text-slate-900">
-              0ption23
-            </span>
-          </Link>
-          <p className="text-sm font-mono text-slate-500 mt-2">Create your account</p>
-        </div>
 
         <form onSubmit={handleSubmit} className="space-y-4">
           {/* Name */}
