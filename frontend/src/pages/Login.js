@@ -46,10 +46,6 @@ const Login = () => {
           </Link>
           <p className="text-sm font-mono text-slate-500">Sign in to your account</p>
         </div>
-            </span>
-          </Link>
-          <p className="text-sm font-mono text-slate-500 mt-2">Sign in to your account</p>
-        </div>
 
         <form onSubmit={handleSubmit} className="space-y-4">
           {/* Email */}
