@@ -1,7 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { Link } from 'react-router-dom';
 import { tradesAPI } from '../services/api';
-import { TrendingUp, TrendingDown, Activity, Users, DollarSign, ArrowUpRight, Search, ExternalLink, Newspaper, X, TrendingUpIcon, Brain, BookOpen, BarChart3, PieChart, LineChart } from 'lucide-react';
+import { TrendingUp, TrendingDown, Activity, Users, DollarSign, ArrowUpRight, Search, ExternalLink, Newspaper, X, TrendingUpIcon, Brain, BookOpen, BarChart3, PieChart, LineChart, MessageSquare, Send } from 'lucide-react';
 import { toast } from 'sonner';
 import { motion } from 'framer-motion';
 import { PieChart as RechartsPie, Pie, Cell, ResponsiveContainer, BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, Legend, LineChart as RechartsLine, Line } from 'recharts';
