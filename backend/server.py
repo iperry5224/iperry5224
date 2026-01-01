@@ -443,7 +443,8 @@ async def get_current_user(credentials: HTTPAuthorizationCredentials = Depends(s
         'email': user['email'],
         'name': user.get('name', ''),
         'subscription_status': user.get('subscription_status', 'inactive'),
-        'is_admin': user.get('is_admin', False)
+        'is_admin': user.get('is_admin', False),
+        'email_verified': user.get('email_verified', False)
     }
 
 @api_router.post("/auth/register")
@@ -454,6 +455,9 @@ async def register(user_data: UserRegister):
     if existing:
         raise HTTPException(status_code=400, detail="Email already registered")
     
+    # Generate verification token
+    verification_token = secrets.token_urlsafe(32)
+    
     # Create user
     user_doc = {
         'email': user_data.email.lower(),
@@ -461,6 +465,9 @@ async def register(user_data: UserRegister):
         'name': user_data.name,
         'subscription_status': 'inactive',
         'is_admin': False,
+        'email_verified': False,
+        'verification_token': verification_token,
+        'verification_token_expires': (datetime.now(timezone.utc) + timedelta(hours=24)).isoformat(),
         'created_at': datetime.now(timezone.utc).isoformat()
     }
     
@@ -470,17 +477,146 @@ async def register(user_data: UserRegister):
     # Create token
     token = create_token(user_id, user_data.email.lower())
     
-    return {
-        'message': 'Registration successful',
+    # In mock mode, return the verification token for testing
+    response = {
+        'message': 'Registration successful. Please verify your email.',
         'token': token,
         'user': {
             'id': user_id,
             'email': user_data.email.lower(),
             'name': user_data.name,
             'subscription_status': 'inactive',
-            'is_admin': False
+            'is_admin': False,
+            'email_verified': False
         }
     }
+    
+    if EMAIL_MOCK_MODE:
+        response['verification_token'] = verification_token
+        response['mock_verification_link'] = f"/verify-email?token={verification_token}"
+        logger.info(f"[MOCK EMAIL] Verification token for {user_data.email}: {verification_token}")
+    
+    return response
+
+@api_router.post("/auth/verify-email")
+async def verify_email(token: str):
+    """Verify user email with token"""
+    user = await db.users.find_one({'verification_token': token})
+    
+    if not user:
+        raise HTTPException(status_code=400, detail="Invalid verification token")
+    
+    # Check if token expired
+    expires = datetime.fromisoformat(user['verification_token_expires'].replace('Z', '+00:00'))
+    if datetime.now(timezone.utc) > expires:
+        raise HTTPException(status_code=400, detail="Verification token has expired")
+    
+    # Mark email as verified
+    await db.users.update_one(
+        {'_id': user['_id']},
+        {
+            '$set': {'email_verified': True},
+            '$unset': {'verification_token': '', 'verification_token_expires': ''}
+        }
+    )
+    
+    return {'message': 'Email verified successfully'}
+
+@api_router.post("/auth/resend-verification")
+async def resend_verification(current_user: Dict = Depends(get_current_user)):
+    """Resend verification email"""
+    if not current_user:
+        raise HTTPException(status_code=401, detail="Not authenticated")
+    
+    if current_user.get('email_verified'):
+        raise HTTPException(status_code=400, detail="Email already verified")
+    
+    # Generate new verification token
+    verification_token = secrets.token_urlsafe(32)
+    
+    await db.users.update_one(
+        {'_id': ObjectId(current_user['id'])},
+        {
+            '$set': {
+                'verification_token': verification_token,
+                'verification_token_expires': (datetime.now(timezone.utc) + timedelta(hours=24)).isoformat()
+            }
+        }
+    )
+    
+    response = {'message': 'Verification email sent'}
+    
+    if EMAIL_MOCK_MODE:
+        response['verification_token'] = verification_token
+        response['mock_verification_link'] = f"/verify-email?token={verification_token}"
+        logger.info(f"[MOCK EMAIL] New verification token for {current_user['email']}: {verification_token}")
+    
+    return response
+
+# ============ FORGOT PASSWORD ============
+
+class ForgotPasswordRequest(BaseModel):
+    email: EmailStr
+
+class ResetPasswordRequest(BaseModel):
+    token: str
+    new_password: str
+
+@api_router.post("/auth/forgot-password")
+async def forgot_password(request: ForgotPasswordRequest):
+    """Request password reset"""
+    user = await db.users.find_one({'email': request.email.lower()})
+    
+    # Always return success to prevent email enumeration
+    response = {'message': 'If an account exists with this email, a reset link has been sent.'}
+    
+    if user:
+        # Generate reset token
+        reset_token = secrets.token_urlsafe(32)
+        
+        await db.users.update_one(
+            {'_id': user['_id']},
+            {
+                '$set': {
+                    'reset_token': reset_token,
+                    'reset_token_expires': (datetime.now(timezone.utc) + timedelta(hours=1)).isoformat()
+                }
+            }
+        )
+        
+        if EMAIL_MOCK_MODE:
+            response['reset_token'] = reset_token
+            response['mock_reset_link'] = f"/reset-password?token={reset_token}"
+            logger.info(f"[MOCK EMAIL] Password reset token for {request.email}: {reset_token}")
+    
+    return response
+
+@api_router.post("/auth/reset-password")
+async def reset_password(request: ResetPasswordRequest):
+    """Reset password with token"""
+    user = await db.users.find_one({'reset_token': request.token})
+    
+    if not user:
+        raise HTTPException(status_code=400, detail="Invalid or expired reset token")
+    
+    # Check if token expired
+    expires = datetime.fromisoformat(user['reset_token_expires'].replace('Z', '+00:00'))
+    if datetime.now(timezone.utc) > expires:
+        raise HTTPException(status_code=400, detail="Reset token has expired")
+    
+    if len(request.new_password) < 6:
+        raise HTTPException(status_code=400, detail="Password must be at least 6 characters")
+    
+    # Update password
+    await db.users.update_one(
+        {'_id': user['_id']},
+        {
+            '$set': {'password_hash': hash_password(request.new_password)},
+            '$unset': {'reset_token': '', 'reset_token_expires': ''}
+        }
+    )
+    
+    return {'message': 'Password reset successfully'}
 
 @api_router.post("/auth/login")
 async def login(credentials: UserLogin):
