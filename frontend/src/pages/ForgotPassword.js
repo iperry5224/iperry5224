@@ -41,15 +41,14 @@ const ForgotPassword = () => {
       <div className="bg-white border-2 border-slate-200 p-8 w-full max-w-md shadow-lg">
         {/* Logo */}
         <div className="text-center mb-8">
-          <Link to="/" className="inline-flex items-center gap-2">
-            <div className="w-12 h-12 bg-blue-900 flex items-center justify-center">
-              <TrendingUp className="w-6 h-6 text-white" />
-            </div>
-            <span className="text-2xl font-black font-primary uppercase tracking-tight text-slate-900">
-              0ption23
-            </span>
+          <Link to="/" className="inline-block">
+            <img 
+              src="/option23_logo.png" 
+              alt="0ption23 Logo" 
+              className="h-20 mx-auto mb-2"
+            />
           </Link>
-          <p className="text-sm font-mono text-slate-500 mt-2">Reset your password</p>
+          <p className="text-sm font-mono text-slate-500">Reset your password</p>
         </div>
 
         {!submitted ? (
