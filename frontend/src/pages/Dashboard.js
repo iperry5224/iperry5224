@@ -69,12 +69,16 @@ const Dashboard = () => {
   ];
 
   const newsOutlets = [
-    { name: 'Bloomberg', url: 'https://www.bloomberg.com/markets', icon: '📊' },
-    { name: 'CNBC', url: 'https://www.cnbc.com/markets/', icon: '📺' },
-    { name: 'Reuters Business', url: 'https://www.reuters.com/business/', icon: '📰' },
-    { name: 'MarketWatch', url: 'https://www.marketwatch.com', icon: '📈' },
-    { name: 'Financial Times', url: 'https://www.ft.com/markets', icon: '💼' },
-    { name: 'Wall Street Journal', url: 'https://www.wsj.com/markets', icon: '📄' },
+    { name: 'Bloomberg Markets', url: 'https://www.bloomberg.com/markets' },
+    { name: 'CNBC Markets', url: 'https://www.cnbc.com/markets/' },
+    { name: 'Reuters Business', url: 'https://www.reuters.com/business/' },
+    { name: 'MarketWatch', url: 'https://www.marketwatch.com' },
+    { name: 'Financial Times Markets', url: 'https://www.ft.com/markets' },
+    { name: 'Wall Street Journal Markets', url: 'https://www.wsj.com/markets' },
+    { name: 'FOX News', url: 'https://www.foxnews.com' },
+    { name: 'CNN', url: 'https://www.cnn.com' },
+    { name: 'MSNBC', url: 'https://www.msnbc.com' },
+    { name: 'The Weather Channel', url: 'https://weather.com' },
   ];
 
   const financialPodcasts = [
