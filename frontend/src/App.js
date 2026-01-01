@@ -6,6 +6,7 @@ import LandingPage from './pages/LandingPage';
 import Dashboard from './pages/Dashboard';
 import PoliticianDetail from './pages/PoliticianDetail';
 import StockDetail from './pages/StockDetail';
+import AdminDashboard from './pages/AdminDashboard';
 import Navigation from './components/Navigation';
 
 function App() {
@@ -17,6 +18,7 @@ function App() {
           <Route path="/dashboard" element={<><Navigation /><Dashboard /></>} />
           <Route path="/politician/:name" element={<><Navigation /><PoliticianDetail /></>} />
           <Route path="/stock/:ticker" element={<><Navigation /><StockDetail /></>} />
+          <Route path="/admin" element={<AdminDashboard />} />
         </Routes>
       </BrowserRouter>
       <Toaster position="top-right" richColors />
