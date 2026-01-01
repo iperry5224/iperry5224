@@ -1,0 +1,237 @@
+import React, { useState, useEffect } from 'react';
+import { Link } from 'react-router-dom';
+import { MessageSquare, Trash2, CheckCircle, Clock, ArrowLeft, RefreshCw } from 'lucide-react';
+import { toast } from 'sonner';
+
+const AdminDashboard = () => {
+  const [feedback, setFeedback] = useState([]);
+  const [loading, setLoading] = useState(true);
+  const [filter, setFilter] = useState('all');
+
+  const fetchFeedback = async () => {
+    setLoading(true);
+    try {
+      const response = await fetch(`${process.env.REACT_APP_BACKEND_URL}/api/feedback`);
+      const data = await response.json();
+      setFeedback(data.feedback || []);
+    } catch (error) {
+      toast.error('Failed to load feedback');
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  useEffect(() => {
+    fetchFeedback();
+  }, []);
+
+  const updateFeedbackStatus = async (index, newStatus) => {
+    try {
+      const item = feedback[index];
+      const response = await fetch(`${process.env.REACT_APP_BACKEND_URL}/api/feedback/${encodeURIComponent(item.submitted_at)}`, {
+        method: 'PATCH',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ status: newStatus })
+      });
+      
+      if (response.ok) {
+        const updatedFeedback = [...feedback];
+        updatedFeedback[index] = { ...item, status: newStatus };
+        setFeedback(updatedFeedback);
+        toast.success(`Marked as ${newStatus}`);
+      }
+    } catch (error) {
+      toast.error('Failed to update status');
+    }
+  };
+
+  const deleteFeedback = async (index) => {
+    try {
+      const item = feedback[index];
+      const response = await fetch(`${process.env.REACT_APP_BACKEND_URL}/api/feedback/${encodeURIComponent(item.submitted_at)}`, {
+        method: 'DELETE'
+      });
+      
+      if (response.ok) {
+        const updatedFeedback = feedback.filter((_, i) => i !== index);
+        setFeedback(updatedFeedback);
+        toast.success('Feedback deleted');
+      }
+    } catch (error) {
+      toast.error('Failed to delete feedback');
+    }
+  };
+
+  const filteredFeedback = feedback.filter(item => {
+    if (filter === 'all') return true;
+    return item.status === filter;
+  });
+
+  const getStatusBadge = (status) => {
+    switch (status) {
+      case 'new':
+        return <span className="px-2 py-1 text-xs font-bold bg-blue-100 text-blue-700 uppercase">New</span>;
+      case 'reviewed':
+        return <span className="px-2 py-1 text-xs font-bold bg-yellow-100 text-yellow-700 uppercase">Reviewed</span>;
+      case 'resolved':
+        return <span className="px-2 py-1 text-xs font-bold bg-green-100 text-green-700 uppercase">Resolved</span>;
+      default:
+        return <span className="px-2 py-1 text-xs font-bold bg-slate-100 text-slate-700 uppercase">{status}</span>;
+    }
+  };
+
+  const formatDate = (dateString) => {
+    const date = new Date(dateString);
+    return date.toLocaleDateString('en-US', {
+      month: 'short',
+      day: 'numeric',
+      year: 'numeric',
+      hour: '2-digit',
+      minute: '2-digit'
+    });
+  };
+
+  return (
+    <div className="min-h-screen bg-slate-50">
+      {/* Header */}
+      <div className="bg-white border-b border-slate-200">
+        <div className="max-w-6xl mx-auto px-6 py-6">
+          <div className="flex items-center justify-between">
+            <div className="flex items-center gap-4">
+              <Link to="/dashboard" className="text-slate-500 hover:text-slate-900 transition-colors">
+                <ArrowLeft className="w-5 h-5" />
+              </Link>
+              <div>
+                <h1 className="text-3xl font-black font-primary uppercase tracking-tight text-slate-900">
+                  Admin Dashboard
+                </h1>
+                <p className="text-sm font-mono text-slate-500">Manage user feedback</p>
+              </div>
+            </div>
+            <button
+              onClick={fetchFeedback}
+              className="flex items-center gap-2 px-4 py-2 bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold transition-colors"
+            >
+              <RefreshCw className={`w-4 h-4 ${loading ? 'animate-spin' : ''}`} />
+              Refresh
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <div className="max-w-6xl mx-auto px-6 py-8">
+        {/* Stats */}
+        <div className="grid grid-cols-1 md:grid-cols-4 gap-4 mb-8">
+          <div className="bg-white border border-slate-200 p-6">
+            <p className="text-xs font-mono uppercase text-slate-500 mb-1">Total Feedback</p>
+            <p className="text-3xl font-bold text-slate-900">{feedback.length}</p>
+          </div>
+          <div className="bg-white border border-blue-200 p-6 border-l-4 border-l-blue-500">
+            <p className="text-xs font-mono uppercase text-slate-500 mb-1">New</p>
+            <p className="text-3xl font-bold text-blue-600">{feedback.filter(f => f.status === 'new').length}</p>
+          </div>
+          <div className="bg-white border border-yellow-200 p-6 border-l-4 border-l-yellow-500">
+            <p className="text-xs font-mono uppercase text-slate-500 mb-1">Reviewed</p>
+            <p className="text-3xl font-bold text-yellow-600">{feedback.filter(f => f.status === 'reviewed').length}</p>
+          </div>
+          <div className="bg-white border border-green-200 p-6 border-l-4 border-l-green-500">
+            <p className="text-xs font-mono uppercase text-slate-500 mb-1">Resolved</p>
+            <p className="text-3xl font-bold text-green-600">{feedback.filter(f => f.status === 'resolved').length}</p>
+          </div>
+        </div>
+
+        {/* Filter Tabs */}
+        <div className="flex gap-2 mb-6">
+          {['all', 'new', 'reviewed', 'resolved'].map((status) => (
+            <button
+              key={status}
+              onClick={() => setFilter(status)}
+              className={`px-4 py-2 font-bold text-sm uppercase transition-colors ${
+                filter === status
+                  ? 'bg-blue-900 text-white'
+                  : 'bg-white border border-slate-200 text-slate-600 hover:bg-slate-50'
+              }`}
+            >
+              {status}
+            </button>
+          ))}
+        </div>
+
+        {/* Feedback List */}
+        <div className="bg-white border border-slate-200">
+          <div className="border-b border-slate-200 p-6">
+            <h2 className="text-xl font-black font-primary uppercase tracking-tight text-slate-900 flex items-center gap-2">
+              <MessageSquare className="w-5 h-5" />
+              Feedback ({filteredFeedback.length})
+            </h2>
+          </div>
+
+          {loading ? (
+            <div className="p-12 text-center">
+              <div className="animate-spin text-4xl mb-4">⏳</div>
+              <p className="text-slate-500 font-mono">Loading feedback...</p>
+            </div>
+          ) : filteredFeedback.length === 0 ? (
+            <div className="p-12 text-center">
+              <MessageSquare className="w-12 h-12 text-slate-300 mx-auto mb-4" />
+              <p className="text-slate-500 font-mono">No feedback found</p>
+            </div>
+          ) : (
+            <div className="divide-y divide-slate-100">
+              {filteredFeedback.map((item, index) => (
+                <div key={index} className="p-6 hover:bg-slate-50 transition-colors">
+                  <div className="flex items-start justify-between gap-4">
+                    <div className="flex-1">
+                      <div className="flex items-center gap-3 mb-3">
+                        {getStatusBadge(item.status)}
+                        <span className="text-xs text-slate-400 font-mono flex items-center gap-1">
+                          <Clock className="w-3 h-3" />
+                          {formatDate(item.submitted_at)}
+                        </span>
+                      </div>
+                      <p className="text-slate-900 leading-relaxed">{item.message}</p>
+                      {item.email && (
+                        <p className="text-sm text-slate-500 mt-2">
+                          From: <a href={`mailto:${item.email}`} className="text-blue-600 hover:underline">{item.email}</a>
+                        </p>
+                      )}
+                    </div>
+                    <div className="flex items-center gap-2">
+                      {item.status === 'new' && (
+                        <button
+                          onClick={() => updateFeedbackStatus(index, 'reviewed')}
+                          className="p-2 text-yellow-600 hover:bg-yellow-50 transition-colors"
+                          title="Mark as Reviewed"
+                        >
+                          <CheckCircle className="w-5 h-5" />
+                        </button>
+                      )}
+                      {item.status === 'reviewed' && (
+                        <button
+                          onClick={() => updateFeedbackStatus(index, 'resolved')}
+                          className="p-2 text-green-600 hover:bg-green-50 transition-colors"
+                          title="Mark as Resolved"
+                        >
+                          <CheckCircle className="w-5 h-5" />
+                        </button>
+                      )}
+                      <button
+                        onClick={() => deleteFeedback(index)}
+                        className="p-2 text-red-500 hover:bg-red-50 transition-colors"
+                        title="Delete"
+                      >
+                        <Trash2 className="w-5 h-5" />
+                      </button>
+                    </div>
+                  </div>
+                </div>
+              ))}
+            </div>
+          )}
+        </div>
+      </div>
+    </div>
+  );
+};
+
+export default AdminDashboard;
