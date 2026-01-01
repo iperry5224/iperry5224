@@ -523,6 +523,90 @@ async def get_statistics():
         'most_traded_stock': most_traded[0]['_id'] if most_traded else 'N/A'
     }
 
+@api_router.post("/refresh-trades")
+async def refresh_trades():
+    """Force refresh trades from FMP API"""
+    try:
+        trades_data = await fetch_congressional_trades()
+        
+        if not trades_data:
+            return {"message": "No trades data received from FMP API", "new_trades": 0}
+        
+        new_trades_count = 0
+        for trade_data in trades_data[:200]:
+            politician_name = (
+                trade_data.get('firstName', '') + ' ' + trade_data.get('lastName', '')
+            ).strip() or trade_data.get('representative', '') or trade_data.get('senator', '')
+            
+            party = trade_data.get('party', '')
+            state = trade_data.get('state', trade_data.get('district', ''))
+            chamber = 'Senate' if 'senator' in str(trade_data).lower() or 'senate' in str(trade_data.get('type', '')).lower() else 'House'
+            party_full = f"{party} {chamber} {state}".strip()
+            
+            ticker = trade_data.get('symbol', trade_data.get('ticker', '')).upper()
+            if not ticker or not politician_name:
+                continue
+            
+            company_name = trade_data.get('assetDescription', trade_data.get('asset', trade_data.get('companyName', '')))
+            transaction_date = trade_data.get('transactionDate', trade_data.get('dateRecieved', ''))
+            filing_date = trade_data.get('disclosureDate', trade_data.get('dateRecieved', transaction_date))
+            
+            trans_type = trade_data.get('type', trade_data.get('transactionType', '')).lower()
+            if 'purchase' in trans_type or 'buy' in trans_type:
+                transaction_type = 'buy'
+            elif 'sale' in trans_type or 'sell' in trans_type:
+                transaction_type = 'sell'
+            elif 'exchange' in trans_type:
+                transaction_type = 'exchange'
+            else:
+                transaction_type = trans_type.split()[0] if trans_type else 'unknown'
+            
+            amount = trade_data.get('amount', trade_data.get('amountRange', ''))
+            if isinstance(amount, (int, float)):
+                if amount >= 1000000:
+                    amount = f"${amount/1000000:.1f}M+"
+                elif amount >= 1000:
+                    amount = f"${amount/1000:.0f}K+"
+                else:
+                    amount = f"${amount}"
+            
+            owner = trade_data.get('owner', 'Self')
+            
+            trade_doc = {
+                'politician_name': politician_name,
+                'politician_party': party_full,
+                'ticker': ticker,
+                'company_name': company_name,
+                'transaction_date': transaction_date,
+                'filing_date': filing_date,
+                'transaction_type': transaction_type,
+                'amount': amount,
+                'owner': owner,
+                'price': 0.0,
+                'synced_at': datetime.now(timezone.utc).isoformat(),
+                'source': 'fmp'
+            }
+            
+            existing = await db.trades.find_one({
+                'politician_name': trade_doc['politician_name'],
+                'ticker': trade_doc['ticker'],
+                'transaction_date': trade_doc['transaction_date'],
+                'transaction_type': trade_doc['transaction_type']
+            })
+            
+            if not existing:
+                await db.trades.insert_one(trade_doc)
+                new_trades_count += 1
+        
+        return {
+            "message": "Trades refreshed successfully from FMP API",
+            "new_trades": new_trades_count,
+            "total_processed": len(trades_data)
+        }
+    except Exception as e:
+        logger.error(f"Error refreshing trades: {e}")
+        raise HTTPException(status_code=500, detail=str(e))
+
 # Alert endpoints
 @api_router.post("/alerts")
 async def create_alert(alert: AlertCreate):
