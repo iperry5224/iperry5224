@@ -565,6 +565,223 @@ const Dashboard = () => {
                 )}
               </div>
             </div>
+
+            {/* Congressional Trading Insights */}
+            <div className="bg-white border border-slate-200 mt-6" data-testid="trading-insights-section">
+              <div className="border-b border-slate-200 p-6">
+                <div className="flex items-center gap-2">
+                  <BarChart3 className="w-5 h-5 text-blue-900" />
+                  <h2 className="text-2xl font-black font-primary uppercase tracking-tight text-slate-900">Congressional Trading Insights</h2>
+                </div>
+                <p className="text-sm font-mono text-slate-500 mt-1">Analyze patterns and trends</p>
+              </div>
+              
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-6 p-6">
+                {/* Sector Breakdown */}
+                <div>
+                  <h3 className="font-black font-primary uppercase text-slate-900 mb-4 flex items-center gap-2">
+                    <PieChart className="w-4 h-4" />
+                    Sector Breakdown
+                  </h3>
+                  <ResponsiveContainer width="100%" height={250}>
+                    <RechartsPie>
+                      <Pie
+                        data={sectorData}
+                        cx="50%"
+                        cy="50%"
+                        labelLine={false}
+                        label={({ name, percent }) => `${name} ${(percent * 100).toFixed(0)}%`}
+                        outerRadius={80}
+                        fill="#8884d8"
+                        dataKey="value"
+                      >
+                        {sectorData.map((entry, index) => (
+                          <Cell key={`cell-${index}`} fill={entry.color} />
+                        ))}
+                      </Pie>
+                      <Tooltip />
+                    </RechartsPie>
+                  </ResponsiveContainer>
+                  <p className="text-xs text-slate-500 text-center mt-2">Where Congress is investing</p>
+                </div>
+
+                {/* Buy/Sell Trend */}
+                <div>
+                  <h3 className="font-black font-primary uppercase text-slate-900 mb-4 flex items-center gap-2">
+                    <LineChart className="w-4 h-4" />
+                    Buy/Sell Ratio Trends
+                  </h3>
+                  <ResponsiveContainer width="100%" height={250}>
+                    <BarChart data={buySellTrendData}>
+                      <CartesianGrid strokeDasharray="3 3" />
+                      <XAxis dataKey="month" />
+                      <YAxis />
+                      <Tooltip />
+                      <Legend />
+                      <Bar dataKey="buys" fill="#2563eb" name="Buys" />
+                      <Bar dataKey="sells" fill="#ef4444" name="Sells" />
+                    </BarChart>
+                  </ResponsiveContainer>
+                  <p className="text-xs text-slate-500 text-center mt-2">Congressional sentiment over time</p>
+                </div>
+              </div>
+
+              {/* Most Copied Trades */}
+              <div className="border-t border-slate-200 p-6">
+                <h3 className="font-black font-primary uppercase text-slate-900 mb-4">Top Congressional Picks This Month</h3>
+                <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+                  {[
+                    { ticker: 'NVDA', politician: 'Nancy Pelosi', return: '+23%', color: 'text-green-600' },
+                    { ticker: 'MSFT', politician: 'Rick Scott', return: '+18%', color: 'text-green-600' },
+                    { ticker: 'GOOGL', politician: 'Tommy Tuberville', return: '+15%', color: 'text-green-600' },
+                  ].map((pick, index) => (
+                    <div key={index} className="border border-slate-200 p-4 hover:border-blue-900 transition-colors">
+                      <div className="flex items-center justify-between mb-2">
+                        <a
+                          href={`https://finance.yahoo.com/quote/${pick.ticker}`}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="font-mono font-bold text-blue-900 hover:text-blue-700 underline text-lg"
+                        >
+                          {pick.ticker}
+                        </a>
+                        <span className={`font-bold ${pick.color}`}>{pick.return}</span>
+                      </div>
+                      <p className="text-sm text-slate-600">{pick.politician}</p>
+                    </div>
+                  ))}
+                </div>
+              </div>
+            </div>
+
+            {/* Market Overview Widget */}
+            <div className="bg-white border border-slate-200 mt-6" data-testid="market-overview-section">
+              <div className="border-b border-slate-200 p-6">
+                <div className="flex items-center gap-2">
+                  <TrendingUpIcon className="w-5 h-5 text-blue-900" />
+                  <h2 className="text-2xl font-black font-primary uppercase tracking-tight text-slate-900">Market Overview</h2>
+                </div>
+                <p className="text-sm font-mono text-slate-500 mt-1">Real-time market indicators</p>
+              </div>
+              
+              <div className="grid grid-cols-1 md:grid-cols-3 gap-6 p-6">
+                {/* Major Indices */}
+                <div className="col-span-2">
+                  <h3 className="font-black font-primary uppercase text-slate-900 mb-4">Major Indices</h3>
+                  <div className="grid grid-cols-3 gap-4">
+                    {[
+                      { name: 'S&P 500', value: '4,783.45', change: '+0.82%', color: 'text-green-600' },
+                      { name: 'Dow Jones', value: '37,545.33', change: '+1.20%', color: 'text-green-600' },
+                      { name: 'NASDAQ', value: '15,074.57', change: '+0.95%', color: 'text-green-600' },
+                    ].map((index, i) => (
+                      <div key={i} className="border border-slate-200 p-4">
+                        <p className="text-xs font-mono uppercase text-slate-500 mb-1">{index.name}</p>
+                        <p className="text-lg font-bold font-mono text-slate-900">{index.value}</p>
+                        <p className={`text-sm font-bold ${index.color}`}>{index.change}</p>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+
+                {/* Market Sentiment */}
+                <div>
+                  <h3 className="font-black font-primary uppercase text-slate-900 mb-4">Market Sentiment</h3>
+                  <div className="space-y-4">
+                    <div className="border border-slate-200 p-4">
+                      <p className="text-xs font-mono uppercase text-slate-500 mb-2">Fear & Greed Index</p>
+                      <div className="flex items-center justify-between">
+                        <span className="text-2xl font-bold text-green-600">68</span>
+                        <span className="text-sm font-bold text-green-600">GREED</span>
+                      </div>
+                      <div className="w-full bg-slate-200 h-2 mt-2">
+                        <div className="bg-green-600 h-2" style={{ width: '68%' }}></div>
+                      </div>
+                    </div>
+                    <div className="border border-slate-200 p-4">
+                      <p className="text-xs font-mono uppercase text-slate-500 mb-2">VIX (Volatility)</p>
+                      <div className="flex items-center justify-between">
+                        <span className="text-2xl font-bold text-blue-600">13.2</span>
+                        <span className="text-sm font-bold text-blue-600">LOW</span>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            {/* Trading Education */}
+            <div className="bg-gradient-to-br from-blue-900 to-blue-700 border border-blue-800 mt-6" data-testid="trading-education-section">
+              <div className="border-b border-blue-600 p-6">
+                <div className="flex items-center gap-2">
+                  <Brain className="w-5 h-5 text-white" />
+                  <h2 className="text-2xl font-black font-primary uppercase tracking-tight text-white">Trading Education</h2>
+                </div>
+                <p className="text-sm font-mono text-blue-100 mt-1">Learn while you trade</p>
+              </div>
+              
+              <div className="p-6">
+                {/* Daily Trading Tip */}
+                <motion.div
+                  key={currentTipIndex}
+                  initial={{ opacity: 0, y: 20 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  exit={{ opacity: 0, y: -20 }}
+                  transition={{ duration: 0.5 }}
+                  className="bg-white/10 backdrop-blur-sm border border-white/20 p-6 mb-6"
+                >
+                  <div className="flex items-start gap-4">
+                    <span className="text-4xl">{tradingTips[currentTipIndex].icon}</span>
+                    <div className="flex-1">
+                      <h3 className="font-black font-primary text-xl text-white mb-2">{tradingTips[currentTipIndex].title}</h3>
+                      <p className="text-blue-100 leading-relaxed">{tradingTips[currentTipIndex].content}</p>
+                    </div>
+                  </div>
+                  <div className="flex justify-center gap-2 mt-4">
+                    {tradingTips.map((_, index) => (
+                      <button
+                        key={index}
+                        onClick={() => setCurrentTipIndex(index)}
+                        className={`w-2 h-2 rounded-full transition-all ${
+                          index === currentTipIndex ? 'bg-white w-8' : 'bg-white/40'
+                        }`}
+                      />
+                    ))}
+                  </div>
+                </motion.div>
+
+                {/* Key Trading Terms */}
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                  <div className="bg-white/10 backdrop-blur-sm border border-white/20 p-4">
+                    <h4 className="font-bold text-white mb-2 flex items-center gap-2">
+                      <BookOpen className="w-4 h-4" />
+                      Bull Market
+                    </h4>
+                    <p className="text-sm text-blue-100">Extended period of rising stock prices, typically 20%+ above recent lows.</p>
+                  </div>
+                  <div className="bg-white/10 backdrop-blur-sm border border-white/20 p-4">
+                    <h4 className="font-bold text-white mb-2 flex items-center gap-2">
+                      <BookOpen className="w-4 h-4" />
+                      Bear Market
+                    </h4>
+                    <p className="text-sm text-blue-100">Declining market with prices falling 20%+ from recent highs.</p>
+                  </div>
+                  <div className="bg-white/10 backdrop-blur-sm border border-white/20 p-4">
+                    <h4 className="font-bold text-white mb-2 flex items-center gap-2">
+                      <BookOpen className="w-4 h-4" />
+                      Day Trading
+                    </h4>
+                    <p className="text-sm text-blue-100">Buying and selling securities within the same trading day.</p>
+                  </div>
+                  <div className="bg-white/10 backdrop-blur-sm border border-white/20 p-4">
+                    <h4 className="font-bold text-white mb-2 flex items-center gap-2">
+                      <BookOpen className="w-4 h-4" />
+                      Stop Loss
+                    </h4>
+                    <p className="text-sm text-blue-100">Order to sell a security when it reaches a certain price to limit losses.</p>
+                  </div>
+                </div>
+              </div>
+            </div>
           </div>
 
           {/* Sidebar */}
