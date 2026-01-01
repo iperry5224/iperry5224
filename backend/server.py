@@ -115,46 +115,46 @@ app.add_middleware(
 )
 
 async def fetch_congressional_trades():
-    """Fetch congressional trades from Financial Modeling Prep API"""
-    if not fmp_api_key:
-        logger.warning("FMP API key not configured")
+    """Fetch congressional trades from QuiverQuant API"""
+    if not quiver_api_key:
+        logger.warning("QuiverQuant API key not configured")
         return []
     
     trades = []
+    headers = {
+        'Authorization': f'Token {quiver_api_key}',
+        'Accept': 'application/json'
+    }
     
     try:
         async with aiohttp.ClientSession() as session:
-            # Fetch Senate trades using stable endpoint
-            senate_url = f"https://financialmodelingprep.com/stable/senate-trades?apikey={fmp_api_key}"
-            async with session.get(senate_url) as response:
+            # Fetch live congressional trades
+            live_url = "https://api.quiverquant.com/beta/live/congresstrading"
+            async with session.get(live_url, headers=headers) as response:
                 if response.status == 200:
-                    senate_data = await response.json()
-                    if isinstance(senate_data, list):
-                        for trade in senate_data:
-                            trade['chamber'] = 'Senate'
-                        trades.extend(senate_data)
-                    logger.info(f"Fetched {len(senate_data) if isinstance(senate_data, list) else 0} Senate trades from FMP")
+                    live_data = await response.json()
+                    if isinstance(live_data, list):
+                        trades.extend(live_data)
+                    logger.info(f"Fetched {len(live_data) if isinstance(live_data, list) else 0} live trades from QuiverQuant")
                 else:
                     error_text = await response.text()
-                    logger.error(f"FMP Senate API error: {response.status} - {error_text[:200]}")
+                    logger.error(f"QuiverQuant live API error: {response.status} - {error_text[:200]}")
             
-            # Fetch House trades using stable endpoint
-            house_url = f"https://financialmodelingprep.com/stable/house-trades?apikey={fmp_api_key}"
-            async with session.get(house_url) as response:
+            # Fetch bulk congressional trades for more data
+            bulk_url = "https://api.quiverquant.com/beta/bulk/congresstrading"
+            async with session.get(bulk_url, headers=headers) as response:
                 if response.status == 200:
-                    house_data = await response.json()
-                    if isinstance(house_data, list):
-                        for trade in house_data:
-                            trade['chamber'] = 'House'
-                        trades.extend(house_data)
-                    logger.info(f"Fetched {len(house_data) if isinstance(house_data, list) else 0} House trades from FMP")
+                    bulk_data = await response.json()
+                    if isinstance(bulk_data, list):
+                        trades.extend(bulk_data)
+                    logger.info(f"Fetched {len(bulk_data) if isinstance(bulk_data, list) else 0} bulk trades from QuiverQuant")
                 else:
                     error_text = await response.text()
-                    logger.error(f"FMP House API error: {response.status} - {error_text[:200]}")
+                    logger.error(f"QuiverQuant bulk API error: {response.status} - {error_text[:200]}")
                     
         return trades
     except Exception as e:
-        logger.error(f"Error fetching congressional trades from FMP: {e}")
+        logger.error(f"Error fetching congressional trades from QuiverQuant: {e}")
         return []
 
 async def fetch_stock_quote(symbol: str):
