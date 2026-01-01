@@ -114,24 +114,51 @@ app.add_middleware(
 )
 
 async def fetch_congressional_trades():
-    """Fetch congressional trades from Finnhub API"""
-    if not finnhub_key:
-        logger.warning("Finnhub API key not configured")
+    """Fetch congressional trades from Financial Modeling Prep API"""
+    if not fmp_api_key:
+        logger.warning("FMP API key not configured")
         return []
     
-    url = f"https://finnhub.io/api/v1/stock/congress-trading?token={finnhub_key}"
+    trades = []
     
     try:
         async with aiohttp.ClientSession() as session:
-            async with session.get(url) as response:
+            # Fetch House trades
+            house_url = f"https://financialmodelingprep.com/api/v4/senate-trading?apikey={fmp_api_key}"
+            async with session.get(house_url) as response:
                 if response.status == 200:
-                    data = await response.json()
-                    return data.get('data', [])
+                    house_data = await response.json()
+                    if isinstance(house_data, list):
+                        trades.extend(house_data)
+                    logger.info(f"Fetched {len(house_data) if isinstance(house_data, list) else 0} Senate trades from FMP")
                 else:
-                    logger.error(f"Finnhub API error: {response.status}")
-                    return []
+                    logger.error(f"FMP Senate API error: {response.status}")
+            
+            # Fetch Senate trades
+            senate_url = f"https://financialmodelingprep.com/api/v4/senate-trading-rss-feed?page=0&apikey={fmp_api_key}"
+            async with session.get(senate_url) as response:
+                if response.status == 200:
+                    senate_data = await response.json()
+                    if isinstance(senate_data, list):
+                        trades.extend(senate_data)
+                    logger.info(f"Fetched {len(senate_data) if isinstance(senate_data, list) else 0} Senate RSS trades from FMP")
+                else:
+                    logger.error(f"FMP Senate RSS API error: {response.status}")
+            
+            # Fetch House trades from RSS
+            house_rss_url = f"https://financialmodelingprep.com/api/v4/house-disclosure-rss-feed?page=0&apikey={fmp_api_key}"
+            async with session.get(house_rss_url) as response:
+                if response.status == 200:
+                    house_rss_data = await response.json()
+                    if isinstance(house_rss_data, list):
+                        trades.extend(house_rss_data)
+                    logger.info(f"Fetched {len(house_rss_data) if isinstance(house_rss_data, list) else 0} House RSS trades from FMP")
+                else:
+                    logger.error(f"FMP House RSS API error: {response.status}")
+                    
+        return trades
     except Exception as e:
-        logger.error(f"Error fetching congressional trades: {e}")
+        logger.error(f"Error fetching congressional trades from FMP: {e}")
         return []
 
 async def fetch_stock_quote(symbol: str):
