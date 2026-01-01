@@ -272,6 +272,7 @@ class CongressionalTradingAPITester:
         
         # Test subscription checkout without token (should fail)
         success, data = self.run_test("Checkout Without Auth", "POST", "api/subscription/checkout", 401)
+    def test_error_handling(self):
         """Test error handling"""
         print("\n=== TESTING ERROR HANDLING ===")
         
@@ -283,6 +284,20 @@ class CongressionalTradingAPITester:
         if not success:
             # Try 404 as alternative
             self.run_test("Non-existent Stock (404)", "GET", "api/stocks/NONEXISTENT", 404)
+
+    def test_trades_endpoint_verification(self):
+        """Verify trades endpoint still works (as requested in review)"""
+        print("\n=== VERIFYING TRADES ENDPOINT ===")
+        
+        success, data = self.run_test("Verify Trades Endpoint", "GET", "api/trades", 200)
+        
+        if success and isinstance(data, dict):
+            trades = data.get('trades', [])
+            print(f"✅ Trades endpoint working - Found {len(trades)} trades")
+            if trades:
+                print(f"   Sample trade: {trades[0].get('politician_name')} - {trades[0].get('ticker')}")
+        else:
+            print(f"❌ Trades endpoint not working properly")
 
     def print_summary(self):
         """Print test summary"""
