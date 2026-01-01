@@ -14,6 +14,7 @@ import asyncio
 from contextlib import asynccontextmanager
 import bcrypt
 import jwt
+import secrets
 from bson import ObjectId
 
 ROOT_DIR = Path(__file__).parent
@@ -37,6 +38,9 @@ ADMIN_PASSWORD = 'k33pwinning2026'
 
 # Subscription price
 SUBSCRIPTION_PRICE = 8.99
+
+# Email mock mode (set to False when real email is configured)
+EMAIL_MOCK_MODE = True
 
 # Security
 security = HTTPBearer(auto_error=False)
