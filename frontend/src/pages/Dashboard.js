@@ -841,15 +841,25 @@ const Dashboard = () => {
                   <h3 className="font-black font-primary uppercase text-slate-900 mb-4">Major Indices</h3>
                   <div className="grid grid-cols-3 gap-4">
                     {[
-                      { name: 'S&P 500', value: '4,783.45', change: '+0.82%', color: 'text-green-600' },
-                      { name: 'Dow Jones', value: '37,545.33', change: '+1.20%', color: 'text-green-600' },
-                      { name: 'NASDAQ', value: '15,074.57', change: '+0.95%', color: 'text-green-600' },
+                      { name: 'S&P 500', value: '4,783.45', change: '+0.82%', color: 'text-green-600', url: 'https://www.google.com/finance/quote/.INX:INDEXSP' },
+                      { name: 'Dow Jones', value: '37,545.33', change: '+1.20%', color: 'text-green-600', url: 'https://www.google.com/finance/quote/.DJI:INDEXDJX' },
+                      { name: 'NASDAQ', value: '15,074.57', change: '+0.95%', color: 'text-green-600', url: 'https://www.google.com/finance/quote/.IXIC:INDEXNASDAQ' },
                     ].map((index, i) => (
-                      <div key={i} className="border border-slate-200 p-4">
-                        <p className="text-xs font-mono uppercase text-slate-500 mb-1">{index.name}</p>
-                        <p className="text-lg font-bold font-mono text-slate-900">{index.value}</p>
+                      <a 
+                        key={i} 
+                        href={index.url}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="border border-slate-200 p-4 hover:border-blue-500 hover:bg-blue-50 transition-all cursor-pointer group block"
+                        data-testid={`index-card-${i}`}
+                      >
+                        <div className="flex items-center justify-between mb-1">
+                          <p className="text-xs font-mono uppercase text-slate-500 group-hover:text-blue-600">{index.name}</p>
+                          <ExternalLink className="w-3 h-3 text-slate-400 opacity-0 group-hover:opacity-100 transition-opacity" />
+                        </div>
+                        <p className="text-lg font-bold font-mono text-slate-900 group-hover:text-blue-900">{index.value}</p>
                         <p className={`text-sm font-bold ${index.color}`}>{index.change}</p>
-                      </div>
+                      </a>
                     ))}
                   </div>
                 </div>
@@ -858,8 +868,17 @@ const Dashboard = () => {
                 <div>
                   <h3 className="font-black font-primary uppercase text-slate-900 mb-4">Market Sentiment</h3>
                   <div className="space-y-4">
-                    <div className="border border-slate-200 p-4">
-                      <p className="text-xs font-mono uppercase text-slate-500 mb-2">Fear & Greed Index</p>
+                    <a 
+                      href="https://edition.cnn.com/markets/fear-and-greed"
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="border border-slate-200 p-4 hover:border-blue-500 hover:bg-blue-50 transition-all cursor-pointer group block"
+                      data-testid="fear-greed-card"
+                    >
+                      <div className="flex items-center justify-between mb-2">
+                        <p className="text-xs font-mono uppercase text-slate-500 group-hover:text-blue-600">Fear & Greed Index</p>
+                        <ExternalLink className="w-3 h-3 text-slate-400 opacity-0 group-hover:opacity-100 transition-opacity" />
+                      </div>
                       <div className="flex items-center justify-between">
                         <span className="text-2xl font-bold text-green-600">68</span>
                         <span className="text-sm font-bold text-green-600">GREED</span>
@@ -867,14 +886,23 @@ const Dashboard = () => {
                       <div className="w-full bg-slate-200 h-2 mt-2">
                         <div className="bg-green-600 h-2" style={{ width: '68%' }}></div>
                       </div>
-                    </div>
-                    <div className="border border-slate-200 p-4">
-                      <p className="text-xs font-mono uppercase text-slate-500 mb-2">VIX (Volatility)</p>
+                    </a>
+                    <a 
+                      href="https://www.google.com/finance/quote/VIX:INDEXCBOE"
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="border border-slate-200 p-4 hover:border-blue-500 hover:bg-blue-50 transition-all cursor-pointer group block"
+                      data-testid="vix-card"
+                    >
+                      <div className="flex items-center justify-between mb-2">
+                        <p className="text-xs font-mono uppercase text-slate-500 group-hover:text-blue-600">VIX (Volatility)</p>
+                        <ExternalLink className="w-3 h-3 text-slate-400 opacity-0 group-hover:opacity-100 transition-opacity" />
+                      </div>
                       <div className="flex items-center justify-between">
                         <span className="text-2xl font-bold text-blue-600">13.2</span>
                         <span className="text-sm font-bold text-blue-600">LOW</span>
                       </div>
-                    </div>
+                    </a>
                   </div>
                 </div>
               </div>
