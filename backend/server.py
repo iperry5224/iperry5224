@@ -123,38 +123,33 @@ async def fetch_congressional_trades():
     
     try:
         async with aiohttp.ClientSession() as session:
-            # Fetch House trades
-            house_url = f"https://financialmodelingprep.com/api/v4/senate-trading?apikey={fmp_api_key}"
-            async with session.get(house_url) as response:
-                if response.status == 200:
-                    house_data = await response.json()
-                    if isinstance(house_data, list):
-                        trades.extend(house_data)
-                    logger.info(f"Fetched {len(house_data) if isinstance(house_data, list) else 0} Senate trades from FMP")
-                else:
-                    logger.error(f"FMP Senate API error: {response.status}")
-            
-            # Fetch Senate trades
-            senate_url = f"https://financialmodelingprep.com/api/v4/senate-trading-rss-feed?page=0&apikey={fmp_api_key}"
+            # Fetch Senate trades using stable endpoint
+            senate_url = f"https://financialmodelingprep.com/stable/senate-trades?apikey={fmp_api_key}"
             async with session.get(senate_url) as response:
                 if response.status == 200:
                     senate_data = await response.json()
                     if isinstance(senate_data, list):
+                        for trade in senate_data:
+                            trade['chamber'] = 'Senate'
                         trades.extend(senate_data)
-                    logger.info(f"Fetched {len(senate_data) if isinstance(senate_data, list) else 0} Senate RSS trades from FMP")
+                    logger.info(f"Fetched {len(senate_data) if isinstance(senate_data, list) else 0} Senate trades from FMP")
                 else:
-                    logger.error(f"FMP Senate RSS API error: {response.status}")
+                    error_text = await response.text()
+                    logger.error(f"FMP Senate API error: {response.status} - {error_text[:200]}")
             
-            # Fetch House trades from RSS
-            house_rss_url = f"https://financialmodelingprep.com/api/v4/house-disclosure-rss-feed?page=0&apikey={fmp_api_key}"
-            async with session.get(house_rss_url) as response:
+            # Fetch House trades using stable endpoint
+            house_url = f"https://financialmodelingprep.com/stable/house-trades?apikey={fmp_api_key}"
+            async with session.get(house_url) as response:
                 if response.status == 200:
-                    house_rss_data = await response.json()
-                    if isinstance(house_rss_data, list):
-                        trades.extend(house_rss_data)
-                    logger.info(f"Fetched {len(house_rss_data) if isinstance(house_rss_data, list) else 0} House RSS trades from FMP")
+                    house_data = await response.json()
+                    if isinstance(house_data, list):
+                        for trade in house_data:
+                            trade['chamber'] = 'House'
+                        trades.extend(house_data)
+                    logger.info(f"Fetched {len(house_data) if isinstance(house_data, list) else 0} House trades from FMP")
                 else:
-                    logger.error(f"FMP House RSS API error: {response.status}")
+                    error_text = await response.text()
+                    logger.error(f"FMP House API error: {response.status} - {error_text[:200]}")
                     
         return trades
     except Exception as e:
