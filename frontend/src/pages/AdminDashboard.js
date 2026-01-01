@@ -1,12 +1,46 @@
 import React, { useState, useEffect } from 'react';
 import { Link } from 'react-router-dom';
-import { MessageSquare, Trash2, CheckCircle, Clock, ArrowLeft, RefreshCw } from 'lucide-react';
+import { MessageSquare, Trash2, CheckCircle, Clock, ArrowLeft, RefreshCw, Lock, Eye, EyeOff } from 'lucide-react';
 import { toast } from 'sonner';
 
+const ADMIN_PASSWORD = 'W1nn1ng1n2026!';
+
 const AdminDashboard = () => {
+  const [isAuthenticated, setIsAuthenticated] = useState(false);
+  const [passwordInput, setPasswordInput] = useState('');
+  const [showPassword, setShowPassword] = useState(false);
+  const [authError, setAuthError] = useState('');
+  
   const [feedback, setFeedback] = useState([]);
   const [loading, setLoading] = useState(true);
   const [filter, setFilter] = useState('all');
+
+  // Check if already authenticated on mount
+  useEffect(() => {
+    const authStatus = sessionStorage.getItem('adminAuthenticated');
+    if (authStatus === 'true') {
+      setIsAuthenticated(true);
+    }
+  }, []);
+
+  const handleLogin = (e) => {
+    e.preventDefault();
+    if (passwordInput === ADMIN_PASSWORD) {
+      setIsAuthenticated(true);
+      sessionStorage.setItem('adminAuthenticated', 'true');
+      setAuthError('');
+      toast.success('Welcome, Admin!');
+    } else {
+      setAuthError('Incorrect password');
+      setPasswordInput('');
+    }
+  };
+
+  const handleLogout = () => {
+    setIsAuthenticated(false);
+    sessionStorage.removeItem('adminAuthenticated');
+    toast.success('Logged out successfully');
+  };
 
   const fetchFeedback = async () => {
     setLoading(true);
@@ -22,8 +56,10 @@ const AdminDashboard = () => {
   };
 
   useEffect(() => {
-    fetchFeedback();
-  }, []);
+    if (isAuthenticated) {
+      fetchFeedback();
+    }
+  }, [isAuthenticated]);
 
   const updateFeedbackStatus = async (index, newStatus) => {
     try {
