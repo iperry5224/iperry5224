@@ -1,7 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import { Link, useSearchParams, useNavigate } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
-import { CheckCircle, TrendingUp, Loader } from 'lucide-react';
+import { CheckCircle, Loader } from 'lucide-react';
 import { toast } from 'sonner';
 
 const SubscriptionSuccess = () => {
@@ -78,13 +78,12 @@ const SubscriptionSuccess = () => {
     <div className="min-h-screen bg-slate-50 flex items-center justify-center p-4">
       <div className="bg-white border-2 border-slate-200 p-8 w-full max-w-md shadow-lg text-center">
         {/* Logo */}
-        <Link to="/" className="inline-flex items-center gap-2 mb-8">
-          <div className="w-12 h-12 bg-blue-900 flex items-center justify-center">
-            <TrendingUp className="w-6 h-6 text-white" />
-          </div>
-          <span className="text-2xl font-black font-primary uppercase tracking-tight text-slate-900">
-            0ption23
-          </span>
+        <Link to="/" className="inline-block mb-8">
+          <img 
+            src="/option23_logo.png" 
+            alt="0ption23 Logo" 
+            className="h-20 mx-auto"
+          />
         </Link>
 
         {status === 'checking' && (
@@ -97,11 +96,19 @@ const SubscriptionSuccess = () => {
 
         {status === 'success' && (
           <>
-            <div className="w-20 h-20 bg-green-100 rounded-full flex items-center justify-center mx-auto mb-4">
-              <CheckCircle className="w-12 h-12 text-green-600" />
+            <div className="bg-blue-900 p-6 -mx-8 -mt-8 mb-6">
+              <img 
+                src="/white_option23_logo.png" 
+                alt="0ption23 Logo" 
+                className="h-24 mx-auto mb-4"
+              />
+              <div className="flex items-center justify-center gap-2 mb-2">
+                <CheckCircle className="w-8 h-8 text-green-400" />
+                <h1 className="text-2xl font-black text-white">Welcome!</h1>
+              </div>
+              <p className="text-blue-100">Your subscription is now active</p>
             </div>
-            <h1 className="text-2xl font-black text-slate-900 mb-2">Welcome to 0ption23!</h1>
-            <p className="text-slate-500 mb-6">Your subscription is now active. You have full access to all features.</p>
+            <p className="text-slate-600 mb-6">You have full access to all congressional trading data and features.</p>
             <button
               onClick={() => navigate('/dashboard')}
               className="w-full bg-blue-900 hover:bg-blue-800 text-white font-bold py-3 px-6 transition-colors"
