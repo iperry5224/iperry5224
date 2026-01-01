@@ -519,6 +519,9 @@ def main():
     # Run all test suites
     tester.test_health_endpoints()
     tester.test_authentication_endpoints()
+    tester.test_new_authentication_features()
+    tester.test_subscription_cancel()
+    tester.test_authentication_flow()
     tester.test_authenticated_endpoints()
     tester.test_subscription_endpoints()
     tester.test_trades_endpoint_verification()
