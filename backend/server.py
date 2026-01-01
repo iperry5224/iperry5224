@@ -219,8 +219,14 @@ async def check_alerts(trade_doc: dict):
         logger.info(f"Triggered {len(triggered_alerts)} alerts for trade: {trade_doc['politician_name']} - {trade_doc['ticker']}")
 
 async def sync_congressional_trades():
-    """Background task to sync congressional trades from FMP API"""
+    """Background task to sync congressional trades from QuiverQuant API"""
     await asyncio.sleep(5)
+    
+    # Clear old mock data on first sync
+    existing_count = await db.trades.count_documents({'source': {'$ne': 'quiverquant'}})
+    if existing_count > 0:
+        await db.trades.delete_many({'source': {'$ne': 'quiverquant'}})
+        logger.info(f"Cleared {existing_count} old trades to replace with live data")
     
     while True:
         try:
@@ -228,35 +234,45 @@ async def sync_congressional_trades():
             
             if trades_data:
                 new_trades_count = 0
-                for trade_data in trades_data[:200]:  # Process up to 200 trades
-                    # FMP stable API returns: firstName, lastName, party, state, etc.
-                    first_name = trade_data.get('firstName', trade_data.get('representative', ''))
-                    last_name = trade_data.get('lastName', '')
-                    politician_name = f"{first_name} {last_name}".strip()
+                for trade_data in trades_data[:500]:  # Process up to 500 trades
+                    # QuiverQuant API returns different field names for live vs bulk
+                    # Live: Representative, Ticker, Transaction, Range, House, Party
+                    # Bulk: Name, Ticker, Transaction, Trade_Size_USD, Chamber, Party, District
                     
+                    politician_name = trade_data.get('Representative', trade_data.get('Name', ''))
                     if not politician_name:
-                        politician_name = trade_data.get('representative', trade_data.get('senator', ''))
+                        continue
                     
-                    # Determine party
-                    party = trade_data.get('party', '')
-                    state = trade_data.get('state', trade_data.get('district', ''))
-                    chamber = trade_data.get('chamber', 'House')
-                    party_full = f"{party} {chamber} {state}".strip()
+                    # Get party and chamber info
+                    party = trade_data.get('Party', '')
+                    party_full = 'Democrat' if party == 'D' else 'Republican' if party == 'R' else party
+                    chamber = trade_data.get('House', trade_data.get('Chamber', 'Representatives'))
+                    district = trade_data.get('District', '').strip()
+                    
+                    # Format party string
+                    party_display = f"{party_full} {chamber}"
+                    if district:
+                        party_display += f" {district}"
                     
                     # Get ticker symbol
-                    ticker = trade_data.get('symbol', trade_data.get('ticker', '')).upper() if trade_data.get('symbol') or trade_data.get('ticker') else ''
-                    if not ticker or not politician_name:
+                    ticker = trade_data.get('Ticker', '').upper()
+                    if not ticker or ticker in ['N/A', '']:
+                        continue
+                    
+                    # Skip non-stock tickers (government securities, etc.)
+                    ticker_type = trade_data.get('TickerType', 'ST')
+                    if ticker_type not in ['ST', None, '']:  # ST = Stock
                         continue
                     
                     # Get company name
-                    company_name = trade_data.get('assetDescription', trade_data.get('asset', trade_data.get('companyName', '')))
+                    company_name = trade_data.get('Description', trade_data.get('Company', '')) or ''
                     
                     # Get dates
-                    transaction_date = trade_data.get('transactionDate', trade_data.get('dateRecieved', ''))
-                    filing_date = trade_data.get('disclosureDate', trade_data.get('dateRecieved', transaction_date))
+                    transaction_date = trade_data.get('TransactionDate', trade_data.get('Traded', ''))
+                    filing_date = trade_data.get('ReportDate', trade_data.get('Filed', transaction_date))
                     
-                    # Get transaction type - FMP uses "Purchase", "Sale", "Sale (Full)", etc.
-                    trans_type = str(trade_data.get('type', trade_data.get('transactionType', ''))).lower()
+                    # Get transaction type
+                    trans_type = str(trade_data.get('Transaction', '')).lower()
                     if 'purchase' in trans_type or 'buy' in trans_type:
                         transaction_type = 'buy'
                     elif 'sale' in trans_type or 'sell' in trans_type:
@@ -264,27 +280,39 @@ async def sync_congressional_trades():
                     elif 'exchange' in trans_type:
                         transaction_type = 'exchange'
                     else:
-                        transaction_type = trans_type.split()[0] if trans_type else 'unknown'
+                        transaction_type = trans_type if trans_type else 'unknown'
                     
-                    # Get amount - FMP uses "amount" field like "$1,001 - $15,000"
-                    amount = trade_data.get('amount', '')
-                    
-                    # Get owner
-                    owner = trade_data.get('owner', 'Self')
+                    # Get amount - QuiverQuant uses "Range" for live and "Trade_Size_USD" for bulk
+                    amount = trade_data.get('Range', '')
+                    if not amount:
+                        trade_size = trade_data.get('Trade_Size_USD', trade_data.get('Amount', ''))
+                        if trade_size:
+                            try:
+                                size_float = float(trade_size)
+                                if size_float >= 1000000:
+                                    amount = f"${size_float/1000000:.1f}M+"
+                                elif size_float >= 50000:
+                                    amount = f"$50,001 - $100,000"
+                                elif size_float >= 15000:
+                                    amount = f"$15,001 - $50,000"
+                                else:
+                                    amount = f"$1,001 - $15,000"
+                            except:
+                                amount = str(trade_size)
                     
                     trade_doc = {
                         'politician_name': politician_name,
-                        'politician_party': party_full,
+                        'politician_party': party_display,
                         'ticker': ticker,
                         'company_name': company_name,
                         'transaction_date': transaction_date,
                         'filing_date': filing_date,
                         'transaction_type': transaction_type,
                         'amount': amount,
-                        'owner': owner,
+                        'owner': 'Self',
                         'price': 0.0,
                         'synced_at': datetime.now(timezone.utc).isoformat(),
-                        'source': 'fmp'
+                        'source': 'quiverquant'
                     }
                     
                     # Check if trade already exists
@@ -300,9 +328,9 @@ async def sync_congressional_trades():
                         await check_alerts(trade_doc)
                         new_trades_count += 1
                 
-                logger.info(f"Synced {new_trades_count} new congressional trades from FMP (total processed: {len(trades_data)})")
+                logger.info(f"Synced {new_trades_count} new congressional trades from QuiverQuant (total processed: {len(trades_data)})")
             else:
-                logger.warning("No trades data received from FMP API")
+                logger.warning("No trades data received from QuiverQuant API")
             
             # Sync every 30 minutes
             await asyncio.sleep(1800)
