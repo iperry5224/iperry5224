@@ -13,6 +13,10 @@ import Login from './pages/Login';
 import Register from './pages/Register';
 import Subscribe from './pages/Subscribe';
 import SubscriptionSuccess from './pages/SubscriptionSuccess';
+import VerifyEmail from './pages/VerifyEmail';
+import ForgotPassword from './pages/ForgotPassword';
+import ResetPassword from './pages/ResetPassword';
+import Account from './pages/Account';
 import Navigation from './components/Navigation';
 
 function App() {
@@ -28,12 +32,21 @@ function App() {
             <Route path="/subscribe" element={<Subscribe />} />
             <Route path="/subscription/success" element={<SubscriptionSuccess />} />
             <Route path="/subscription/cancel" element={<Subscribe />} />
+            <Route path="/verify-email" element={<VerifyEmail />} />
+            <Route path="/forgot-password" element={<ForgotPassword />} />
+            <Route path="/reset-password" element={<ResetPassword />} />
             
             {/* Protected routes */}
             <Route path="/dashboard" element={
               <ProtectedRoute>
                 <Navigation />
                 <Dashboard />
+              </ProtectedRoute>
+            } />
+            <Route path="/account" element={
+              <ProtectedRoute>
+                <Navigation />
+                <Account />
               </ProtectedRoute>
             } />
             <Route path="/politician/:name" element={
