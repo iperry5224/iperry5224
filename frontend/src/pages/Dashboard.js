@@ -1213,6 +1213,118 @@ const Dashboard = () => {
           </div>
         </div>
       )}
+
+      {/* Sector Trades Modal */}
+      {showSectorModal && selectedSector && (
+        <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50" onClick={() => setShowSectorModal(false)}>
+          <div className="bg-white border-2 border-slate-200 p-8 max-w-4xl w-full mx-4 max-h-[80vh] overflow-hidden flex flex-col" onClick={(e) => e.stopPropagation()} data-testid="sector-modal">
+            <div className="flex items-center justify-between mb-6">
+              <div>
+                <h2 className="text-3xl font-black font-primary uppercase tracking-tight text-slate-900 flex items-center gap-3">
+                  <span 
+                    className="w-4 h-4 rounded-full" 
+                    style={{ backgroundColor: sectorColors[selectedSector] || '#64748b' }}
+                  ></span>
+                  {selectedSector} Sector
+                </h2>
+                <p className="text-sm font-mono text-slate-500 mt-1">
+                  {sectorTrades.length} trades by Congress
+                </p>
+              </div>
+              <button
+                onClick={() => setShowSectorModal(false)}
+                className="text-slate-400 hover:text-slate-900"
+                data-testid="close-sector-modal"
+              >
+                <X className="w-6 h-6" />
+              </button>
+            </div>
+
+            {/* Sector Stats */}
+            <div className="grid grid-cols-3 gap-4 mb-6">
+              <div className="bg-slate-50 p-4 border border-slate-200">
+                <p className="text-xs font-mono uppercase text-slate-500">Total Trades</p>
+                <p className="text-2xl font-bold text-slate-900">{sectorTrades.length}</p>
+              </div>
+              <div className="bg-green-50 p-4 border border-green-200">
+                <p className="text-xs font-mono uppercase text-slate-500">Buys</p>
+                <p className="text-2xl font-bold text-green-600">
+                  {sectorTrades.filter(t => t.transaction_type === 'buy').length}
+                </p>
+              </div>
+              <div className="bg-red-50 p-4 border border-red-200">
+                <p className="text-xs font-mono uppercase text-slate-500">Sells</p>
+                <p className="text-2xl font-bold text-red-600">
+                  {sectorTrades.filter(t => t.transaction_type === 'sell').length}
+                </p>
+              </div>
+            </div>
+
+            {/* Trades List */}
+            <div className="overflow-y-auto flex-1 border border-slate-200">
+              {sectorTrades.length === 0 ? (
+                <div className="p-8 text-center text-slate-500">
+                  <p className="font-mono">No trades found in this sector</p>
+                </div>
+              ) : (
+                sectorTrades.slice(0, 50).map((trade, index) => (
+                  <div
+                    key={index}
+                    className="border-b border-slate-100 p-4 hover:bg-slate-50 transition-colors"
+                  >
+                    <div className="flex items-start justify-between">
+                      <div className="flex items-center gap-3 flex-1">
+                        <img 
+                          src={`https://ui-avatars.com/api/?name=${encodeURIComponent(trade.politician_name)}&size=40&background=1E3A8A&color=fff&bold=true`}
+                          alt={trade.politician_name}
+                          className="w-10 h-10 rounded-full border-2 border-slate-200"
+                        />
+                        <div>
+                          <p className="font-bold text-slate-900 text-sm">{trade.politician_name}</p>
+                          <p className="text-xs text-slate-500 font-mono">{trade.politician_party}</p>
+                        </div>
+                      </div>
+                      <div className="text-right">
+                        <a
+                          href={`https://finance.yahoo.com/quote/${trade.ticker}`}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="font-mono font-bold text-blue-900 hover:text-blue-700 underline decoration-2 transition-colors"
+                        >
+                          {trade.ticker}
+                        </a>
+                        <div className="flex items-center justify-end gap-2 mt-1">
+                          <span className={`px-2 py-0.5 text-xs font-bold font-mono uppercase ${
+                            trade.transaction_type === 'buy'
+                              ? 'bg-green-100 text-green-700'
+                              : 'bg-red-100 text-red-700'
+                          }`}>
+                            {trade.transaction_type}
+                          </span>
+                          <span className="text-xs text-slate-500 font-mono">{trade.amount}</span>
+                        </div>
+                        <p className="text-xs text-slate-400 mt-1">{trade.transaction_date}</p>
+                      </div>
+                    </div>
+                  </div>
+                ))
+              )}
+              {sectorTrades.length > 50 && (
+                <div className="p-4 text-center text-slate-500 bg-slate-50">
+                  <p className="text-sm font-mono">Showing 50 of {sectorTrades.length} trades</p>
+                </div>
+              )}
+            </div>
+
+            <button
+              onClick={() => setShowSectorModal(false)}
+              className="btn-secondary w-full mt-4"
+            >
+              Close
+            </button>
+          </div>
+        </div>
+      )}
     </div>
   );
 };
