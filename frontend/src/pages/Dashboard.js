@@ -601,29 +601,22 @@ const Dashboard = () => {
                     data-testid={`trending-stock-${index}`}
                   >
                     <div className="flex items-center justify-between">
-                      <div className="flex items-center gap-2">
-                        <Link
-                          to={`/stock/${stock.ticker}`}
-                          className="font-mono font-bold text-blue-900 hover:text-blue-700 underline decoration-2"
-                        >
-                          {stock.ticker}
-                        </Link>
+                      <div>
                         <a
                           href={`https://finance.yahoo.com/quote/${stock.ticker}`}
                           target="_blank"
                           rel="noopener noreferrer"
-                          className="text-slate-400 hover:text-blue-900 transition-colors"
-                          title="View on Yahoo Finance"
+                          className="font-mono font-bold text-blue-900 hover:text-blue-700 underline decoration-2 transition-colors"
                         >
-                          <ExternalLink className="w-3 h-3" />
+                          {stock.ticker}
                         </a>
+                        <p className="text-xs text-slate-500 truncate mt-1">{stock.company_name}</p>
                       </div>
                       <div className="text-right">
                         <p className="font-mono font-bold text-sm text-slate-900">{stock.total_trades}</p>
                         <p className="text-xs text-slate-500">trades</p>
                       </div>
                     </div>
-                    <p className="text-xs text-slate-500 truncate mt-1">{stock.company_name}</p>
                   </div>
                 ))}
               </div>
