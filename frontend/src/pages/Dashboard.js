@@ -1008,21 +1008,6 @@ const Dashboard = () => {
                     />
                   </div>
                   
-                  <div>
-                    <label className="block text-sm font-bold text-slate-700 mb-2">
-                      Email (optional)
-                    </label>
-                    <input
-                      type="email"
-                      value={feedbackEmail}
-                      onChange={(e) => setFeedbackEmail(e.target.value)}
-                      placeholder="your@email.com"
-                      className="w-full p-3 border border-slate-200 focus:border-blue-500 focus:ring-1 focus:ring-blue-500 outline-none text-sm"
-                      data-testid="feedback-email"
-                    />
-                    <p className="text-xs text-slate-400 mt-1">We'll only use this to follow up on your feedback</p>
-                  </div>
-                  
                   <button
                     type="submit"
                     disabled={feedbackSubmitting || !feedbackText.trim()}
