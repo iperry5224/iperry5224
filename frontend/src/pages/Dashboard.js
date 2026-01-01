@@ -21,6 +21,44 @@ const Dashboard = () => {
   const [newsSearch, setNewsSearch] = useState('');
   const [showTradeModal, setShowTradeModal] = useState(false);
   const [selectedTrade, setSelectedTrade] = useState(null);
+  
+  // Feedback state
+  const [feedbackText, setFeedbackText] = useState('');
+  const [feedbackEmail, setFeedbackEmail] = useState('');
+  const [feedbackSubmitting, setFeedbackSubmitting] = useState(false);
+
+  // Handle feedback submission
+  const handleFeedbackSubmit = async (e) => {
+    e.preventDefault();
+    if (!feedbackText.trim()) {
+      toast.error('Please enter your feedback');
+      return;
+    }
+    
+    setFeedbackSubmitting(true);
+    try {
+      const response = await fetch(`${process.env.REACT_APP_BACKEND_URL}/api/feedback`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          message: feedbackText.trim(),
+          email: feedbackEmail.trim() || null
+        })
+      });
+      
+      if (response.ok) {
+        toast.success('Thank you for your feedback!');
+        setFeedbackText('');
+        setFeedbackEmail('');
+      } else {
+        toast.error('Failed to submit feedback. Please try again.');
+      }
+    } catch (error) {
+      toast.error('Failed to submit feedback. Please try again.');
+    } finally {
+      setFeedbackSubmitting(false);
+    }
+  };
 
   // Generate dynamic politician list from actual trade data
   const getPoliticianOptions = () => {
