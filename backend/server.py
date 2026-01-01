@@ -223,75 +223,97 @@ async def check_alerts(trade_doc: dict):
         logger.info(f"Triggered {len(triggered_alerts)} alerts for trade: {trade_doc['politician_name']} - {trade_doc['ticker']}")
 
 async def sync_congressional_trades():
-    """Background task to sync congressional trades"""
+    """Background task to sync congressional trades from FMP API"""
     await asyncio.sleep(5)
-    
-    existing_count = await db.trades.count_documents({})
-    
-    if existing_count == 0:
-        mock_trades = [
-            {'politician_name': 'Nancy Pelosi', 'politician_party': 'Democrat House CA', 'ticker': 'NVDA', 'company_name': 'NVIDIA Corporation', 'transaction_date': '2024-12-15', 'filing_date': '2024-12-20', 'transaction_type': 'buy', 'amount': '$1M-$5M', 'owner': 'Spouse'},
-            {'politician_name': 'Nancy Pelosi', 'politician_party': 'Democrat House CA', 'ticker': 'MSFT', 'company_name': 'Microsoft Corporation', 'transaction_date': '2024-12-10', 'filing_date': '2024-12-18', 'transaction_type': 'buy', 'amount': '$500K-$1M', 'owner': 'Spouse'},
-            {'politician_name': 'Josh Gottheimer', 'politician_party': 'Democrat House NJ', 'ticker': 'AAPL', 'company_name': 'Apple Inc', 'transaction_date': '2024-12-12', 'filing_date': '2024-12-19', 'transaction_type': 'sell', 'amount': '$250K-$500K', 'owner': 'Self'},
-            {'politician_name': 'Dan Crenshaw', 'politician_party': 'Republican House TX', 'ticker': 'TSLA', 'company_name': 'Tesla Inc', 'transaction_date': '2024-12-08', 'filing_date': '2024-12-15', 'transaction_type': 'buy', 'amount': '$100K-$250K', 'owner': 'Self'},
-            {'politician_name': 'Tommy Tuberville', 'politician_party': 'Republican Senate AL', 'ticker': 'GOOGL', 'company_name': 'Alphabet Inc', 'transaction_date': '2024-12-05', 'filing_date': '2024-12-12', 'transaction_type': 'buy', 'amount': '$500K-$1M', 'owner': 'Self'},
-            {'politician_name': 'Mark Green', 'politician_party': 'Republican House TN', 'ticker': 'META', 'company_name': 'Meta Platforms Inc', 'transaction_date': '2024-12-14', 'filing_date': '2024-12-21', 'transaction_type': 'sell', 'amount': '$50K-$100K', 'owner': 'Self'},
-            {'politician_name': 'Marjorie Taylor Greene', 'politician_party': 'Republican House GA', 'ticker': 'DJT', 'company_name': 'Trump Media & Technology Group', 'transaction_date': '2024-12-11', 'filing_date': '2024-12-18', 'transaction_type': 'buy', 'amount': '$15K-$50K', 'owner': 'Self'},
-            {'politician_name': 'Brian Higgins', 'politician_party': 'Democrat House NY', 'ticker': 'JPM', 'company_name': 'JPMorgan Chase & Co', 'transaction_date': '2024-12-07', 'filing_date': '2024-12-14', 'transaction_type': 'buy', 'amount': '$100K-$250K', 'owner': 'Self'},
-            {'politician_name': 'Gary Peters', 'politician_party': 'Democrat Senate MI', 'ticker': 'F', 'company_name': 'Ford Motor Company', 'transaction_date': '2024-12-13', 'filing_date': '2024-12-20', 'transaction_type': 'buy', 'amount': '$50K-$100K', 'owner': 'Self'},
-            {'politician_name': 'Rick Scott', 'politician_party': 'Republican Senate FL', 'ticker': 'NVDA', 'company_name': 'NVIDIA Corporation', 'transaction_date': '2024-12-09', 'filing_date': '2024-12-16', 'transaction_type': 'buy', 'amount': '$1M-$5M', 'owner': 'Self'},
-            {'politician_name': 'Nancy Pelosi', 'politician_party': 'Democrat House CA', 'ticker': 'GOOGL', 'company_name': 'Alphabet Inc', 'transaction_date': '2024-12-06', 'filing_date': '2024-12-13', 'transaction_type': 'buy', 'amount': '$500K-$1M', 'owner': 'Spouse'},
-            {'politician_name': 'Dan Crenshaw', 'politician_party': 'Republican House TX', 'ticker': 'PLTR', 'company_name': 'Palantir Technologies', 'transaction_date': '2024-12-04', 'filing_date': '2024-12-11', 'transaction_type': 'buy', 'amount': '$50K-$100K', 'owner': 'Self'},
-            {'politician_name': 'Josh Gottheimer', 'politician_party': 'Democrat House NJ', 'ticker': 'AMZN', 'company_name': 'Amazon.com Inc', 'transaction_date': '2024-12-10', 'filing_date': '2024-12-17', 'transaction_type': 'sell', 'amount': '$250K-$500K', 'owner': 'Self'},
-            {'politician_name': 'Tommy Tuberville', 'politician_party': 'Republican Senate AL', 'ticker': 'AAPL', 'company_name': 'Apple Inc', 'transaction_date': '2024-12-08', 'filing_date': '2024-12-15', 'transaction_type': 'sell', 'amount': '$100K-$250K', 'owner': 'Self'},
-            {'politician_name': 'Brian Higgins', 'politician_party': 'Democrat House NY', 'ticker': 'BAC', 'company_name': 'Bank of America Corp', 'transaction_date': '2024-12-12', 'filing_date': '2024-12-19', 'transaction_type': 'buy', 'amount': '$50K-$100K', 'owner': 'Self'},
-            {'politician_name': 'Mark Green', 'politician_party': 'Republican House TN', 'ticker': 'LMT', 'company_name': 'Lockheed Martin Corporation', 'transaction_date': '2024-12-14', 'filing_date': '2024-12-21', 'transaction_type': 'buy', 'amount': '$100K-$250K', 'owner': 'Self'},
-            {'politician_name': 'Gary Peters', 'politician_party': 'Democrat Senate MI', 'ticker': 'GM', 'company_name': 'General Motors Company', 'transaction_date': '2024-12-11', 'filing_date': '2024-12-18', 'transaction_type': 'buy', 'amount': '$50K-$100K', 'owner': 'Self'},
-            {'politician_name': 'Rick Scott', 'politician_party': 'Republican Senate FL', 'ticker': 'MSFT', 'company_name': 'Microsoft Corporation', 'transaction_date': '2024-12-09', 'filing_date': '2024-12-16', 'transaction_type': 'buy', 'amount': '$500K-$1M', 'owner': 'Self'},
-            {'politician_name': 'Marjorie Taylor Greene', 'politician_party': 'Republican House GA', 'ticker': 'TSLA', 'company_name': 'Tesla Inc', 'transaction_date': '2024-12-13', 'filing_date': '2024-12-20', 'transaction_type': 'sell', 'amount': '$15K-$50K', 'owner': 'Self'},
-            {'politician_name': 'Nancy Pelosi', 'politician_party': 'Democrat House CA', 'ticker': 'CRM', 'company_name': 'Salesforce Inc', 'transaction_date': '2024-12-07', 'filing_date': '2024-12-14', 'transaction_type': 'buy', 'amount': '$250K-$500K', 'owner': 'Spouse'},
-        ]
-        
-        for trade in mock_trades:
-            trade['synced_at'] = datetime.now(timezone.utc).isoformat()
-            trade['price'] = 0.0
-            await db.trades.insert_one(trade)
-        
-        logger.info(f"Initialized with {len(mock_trades)} mock congressional trades")
     
     while True:
         try:
             trades_data = await fetch_congressional_trades()
             
             if trades_data:
-                for trade_data in trades_data[:50]:
+                new_trades_count = 0
+                for trade_data in trades_data[:200]:  # Process up to 200 trades
+                    # FMP API returns different field names - normalize them
+                    politician_name = (
+                        trade_data.get('firstName', '') + ' ' + trade_data.get('lastName', '')
+                    ).strip() or trade_data.get('representative', '') or trade_data.get('senator', '')
+                    
+                    # Determine party
+                    party = trade_data.get('party', '')
+                    state = trade_data.get('state', trade_data.get('district', ''))
+                    chamber = 'Senate' if 'senator' in str(trade_data).lower() or 'senate' in str(trade_data.get('type', '')).lower() else 'House'
+                    party_full = f"{party} {chamber} {state}".strip()
+                    
+                    # Get ticker symbol
+                    ticker = trade_data.get('symbol', trade_data.get('ticker', '')).upper()
+                    if not ticker or not politician_name:
+                        continue
+                    
+                    # Get company name
+                    company_name = trade_data.get('assetDescription', trade_data.get('asset', trade_data.get('companyName', '')))
+                    
+                    # Get dates
+                    transaction_date = trade_data.get('transactionDate', trade_data.get('dateRecieved', ''))
+                    filing_date = trade_data.get('disclosureDate', trade_data.get('dateRecieved', transaction_date))
+                    
+                    # Get transaction type - FMP uses different formats
+                    trans_type = trade_data.get('type', trade_data.get('transactionType', '')).lower()
+                    if 'purchase' in trans_type or 'buy' in trans_type:
+                        transaction_type = 'buy'
+                    elif 'sale' in trans_type or 'sell' in trans_type:
+                        transaction_type = 'sell'
+                    elif 'exchange' in trans_type:
+                        transaction_type = 'exchange'
+                    else:
+                        transaction_type = trans_type.split()[0] if trans_type else 'unknown'
+                    
+                    # Get amount
+                    amount = trade_data.get('amount', trade_data.get('amountRange', ''))
+                    if isinstance(amount, (int, float)):
+                        if amount >= 1000000:
+                            amount = f"${amount/1000000:.1f}M+"
+                        elif amount >= 1000:
+                            amount = f"${amount/1000:.0f}K+"
+                        else:
+                            amount = f"${amount}"
+                    
+                    # Get owner
+                    owner = trade_data.get('owner', 'Self')
+                    
                     trade_doc = {
-                        'politician_name': trade_data.get('name', ''),
-                        'politician_party': trade_data.get('party', ''),
-                        'ticker': trade_data.get('symbol', ''),
-                        'company_name': trade_data.get('issuer', ''),
-                        'transaction_date': trade_data.get('transactionDate', ''),
-                        'filing_date': trade_data.get('filingDate', ''),
-                        'transaction_type': trade_data.get('type', '').lower(),
-                        'amount': trade_data.get('amount', ''),
-                        'owner': trade_data.get('owner', ''),
+                        'politician_name': politician_name,
+                        'politician_party': party_full,
+                        'ticker': ticker,
+                        'company_name': company_name,
+                        'transaction_date': transaction_date,
+                        'filing_date': filing_date,
+                        'transaction_type': transaction_type,
+                        'amount': amount,
+                        'owner': owner,
                         'price': 0.0,
-                        'synced_at': datetime.now(timezone.utc).isoformat()
+                        'synced_at': datetime.now(timezone.utc).isoformat(),
+                        'source': 'fmp'
                     }
                     
+                    # Check if trade already exists
                     existing = await db.trades.find_one({
                         'politician_name': trade_doc['politician_name'],
                         'ticker': trade_doc['ticker'],
-                        'transaction_date': trade_doc['transaction_date']
+                        'transaction_date': trade_doc['transaction_date'],
+                        'transaction_type': trade_doc['transaction_type']
                     })
                     
                     if not existing:
                         await db.trades.insert_one(trade_doc)
                         await check_alerts(trade_doc)
+                        new_trades_count += 1
                 
-                logger.info(f"Synced {len(trades_data)} congressional trades")
+                logger.info(f"Synced {new_trades_count} new congressional trades from FMP (total processed: {len(trades_data)})")
+            else:
+                logger.warning("No trades data received from FMP API")
             
-            await asyncio.sleep(3600)
+            # Sync every 30 minutes
+            await asyncio.sleep(1800)
             
         except Exception as e:
             logger.error(f"Error in sync task: {e}")
