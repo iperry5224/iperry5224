@@ -604,23 +604,36 @@ const Dashboard = () => {
               </div>
               <div className="p-4">
                 {trendingStocks.slice(0, 10).map((stock, index) => (
-                  <Link
+                  <div
                     key={index}
-                    to={`/stock/${stock.ticker}`}
                     className="block border-b border-slate-100 py-3 hover:bg-slate-50 transition-colors"
                     data-testid={`trending-stock-${index}`}
                   >
                     <div className="flex items-center justify-between">
-                      <div>
-                        <p className="font-mono font-bold text-blue-900">{stock.ticker}</p>
-                        <p className="text-xs text-slate-500 truncate">{stock.company_name}</p>
+                      <div className="flex items-center gap-2">
+                        <Link
+                          to={`/stock/${stock.ticker}`}
+                          className="font-mono font-bold text-blue-900 hover:text-blue-700 underline decoration-2"
+                        >
+                          {stock.ticker}
+                        </Link>
+                        <a
+                          href={`https://finance.yahoo.com/quote/${stock.ticker}`}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="text-slate-400 hover:text-blue-900 transition-colors"
+                          title="View on Yahoo Finance"
+                        >
+                          <ExternalLink className="w-3 h-3" />
+                        </a>
                       </div>
                       <div className="text-right">
                         <p className="font-mono font-bold text-sm text-slate-900">{stock.total_trades}</p>
                         <p className="text-xs text-slate-500">trades</p>
                       </div>
                     </div>
-                  </Link>
+                    <p className="text-xs text-slate-500 truncate mt-1">{stock.company_name}</p>
+                  </div>
                 ))}
               </div>
             </div>
