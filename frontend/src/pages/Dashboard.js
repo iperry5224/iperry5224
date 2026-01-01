@@ -303,10 +303,11 @@ const Dashboard = () => {
 
         {/* Statistics Cards */}
         <div className="grid grid-cols-1 md:grid-cols-4 gap-6 mb-8">
-          <motion.div
+          <motion.button
             initial={{ opacity: 0, y: 20 }}
             animate={{ opacity: 1, y: 0 }}
-            className="bg-white p-6 border-l-4 border-blue-900 shadow-sm"
+            onClick={() => handleStatClick('total')}
+            className="bg-white p-6 border-l-4 border-blue-900 shadow-sm hover:shadow-md transition-all cursor-pointer text-left"
             data-testid="stat-total-trades"
           >
             <div className="flex items-center justify-between mb-2">
@@ -314,13 +315,15 @@ const Dashboard = () => {
               <Activity className="w-5 h-5 text-blue-900" />
             </div>
             <p className="text-3xl font-bold font-mono text-slate-900">{statistics?.total_trades || 0}</p>
-          </motion.div>
+            <p className="text-xs text-blue-600 mt-2 font-mono">Click to view all</p>
+          </motion.button>
 
-          <motion.div
+          <motion.button
             initial={{ opacity: 0, y: 20 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ delay: 0.1 }}
-            className="bg-white p-6 border-l-4 border-blue-600 shadow-sm"
+            onClick={() => handleStatClick('24h')}
+            className="bg-white p-6 border-l-4 border-blue-600 shadow-sm hover:shadow-md transition-all cursor-pointer text-left"
             data-testid="stat-recent-trades"
           >
             <div className="flex items-center justify-between mb-2">
@@ -328,13 +331,15 @@ const Dashboard = () => {
               <TrendingUp className="w-5 h-5 text-blue-600" />
             </div>
             <p className="text-3xl font-bold font-mono text-slate-900">{statistics?.recent_trades_24h || 0}</p>
-          </motion.div>
+            <p className="text-xs text-blue-600 mt-2 font-mono">Click to view recent</p>
+          </motion.button>
 
-          <motion.div
+          <motion.button
             initial={{ opacity: 0, y: 20 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ delay: 0.2 }}
-            className="bg-white p-6 border-l-4 border-green-600 shadow-sm"
+            onClick={() => handleStatClick('buys')}
+            className="bg-white p-6 border-l-4 border-green-600 shadow-sm hover:shadow-md transition-all cursor-pointer text-left"
             data-testid="stat-buy-count"
           >
             <div className="flex items-center justify-between mb-2">
@@ -342,13 +347,15 @@ const Dashboard = () => {
               <ArrowUpRight className="w-5 h-5 text-green-600" />
             </div>
             <p className="text-3xl font-bold font-mono text-slate-900">{statistics?.buy_count || 0}</p>
-          </motion.div>
+            <p className="text-xs text-green-600 mt-2 font-mono">Click to view buys</p>
+          </motion.button>
 
-          <motion.div
+          <motion.button
             initial={{ opacity: 0, y: 20 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ delay: 0.3 }}
-            className="bg-white p-6 border-l-4 border-red-600 shadow-sm"
+            onClick={() => handleStatClick('sells')}
+            className="bg-white p-6 border-l-4 border-red-600 shadow-sm hover:shadow-md transition-all cursor-pointer text-left"
             data-testid="stat-sell-count"
           >
             <div className="flex items-center justify-between mb-2">
@@ -356,7 +363,8 @@ const Dashboard = () => {
               <TrendingDown className="w-5 h-5 text-red-600" />
             </div>
             <p className="text-3xl font-bold font-mono text-slate-900">{statistics?.sell_count || 0}</p>
-          </motion.div>
+            <p className="text-xs text-red-600 mt-2 font-mono">Click to view sells</p>
+          </motion.button>
         </div>
 
         {/* Main Content Grid */}
