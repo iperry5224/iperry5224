@@ -843,13 +843,13 @@ const Dashboard = () => {
             </div>
 
             {/* Trading Education */}
-            <div className="bg-gradient-to-br from-blue-900 to-blue-700 border border-blue-800 mt-6" data-testid="trading-education-section">
-              <div className="border-b border-blue-600 p-6">
+            <div className="bg-white border-2 border-blue-200 shadow-[0_0_15px_rgba(37,99,235,0.15)] mt-6" data-testid="trading-education-section">
+              <div className="border-b border-blue-100 p-6">
                 <div className="flex items-center gap-2">
-                  <Brain className="w-5 h-5 text-white" />
-                  <h2 className="text-2xl font-black font-primary uppercase tracking-tight text-white">Trading Education</h2>
+                  <Brain className="w-5 h-5 text-blue-900" />
+                  <h2 className="text-2xl font-black font-primary uppercase tracking-tight text-blue-900">Trading Education</h2>
                 </div>
-                <p className="text-sm font-mono text-blue-100 mt-1">Learn while you trade</p>
+                <p className="text-sm font-mono text-slate-500 mt-1">Learn while you trade</p>
               </div>
               
               <div className="p-6">
@@ -860,13 +860,13 @@ const Dashboard = () => {
                   animate={{ opacity: 1, y: 0 }}
                   exit={{ opacity: 0, y: -20 }}
                   transition={{ duration: 0.5 }}
-                  className="bg-white/10 backdrop-blur-sm border border-white/20 p-6 mb-6"
+                  className="bg-blue-50 border border-blue-200 p-6 mb-6"
                 >
                   <div className="flex items-start gap-4">
                     <span className="text-4xl">{tradingTips[currentTipIndex].icon}</span>
                     <div className="flex-1">
-                      <h3 className="font-black font-primary text-xl text-white mb-2">{tradingTips[currentTipIndex].title}</h3>
-                      <p className="text-blue-100 leading-relaxed">{tradingTips[currentTipIndex].content}</p>
+                      <h3 className="font-black font-primary text-xl text-blue-900 mb-2">{tradingTips[currentTipIndex].title}</h3>
+                      <p className="text-slate-700 leading-relaxed">{tradingTips[currentTipIndex].content}</p>
                     </div>
                   </div>
                   <div className="flex justify-center gap-2 mt-4">
@@ -875,7 +875,7 @@ const Dashboard = () => {
                         key={index}
                         onClick={() => setCurrentTipIndex(index)}
                         className={`w-2 h-2 rounded-full transition-all ${
-                          index === currentTipIndex ? 'bg-white w-8' : 'bg-white/40'
+                          index === currentTipIndex ? 'bg-blue-600 w-8' : 'bg-blue-300'
                         }`}
                       />
                     ))}
@@ -884,33 +884,33 @@ const Dashboard = () => {
 
                 {/* Key Trading Terms */}
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                  <div className="bg-white/10 backdrop-blur-sm border border-white/20 p-4">
-                    <h4 className="font-bold text-white mb-2 flex items-center gap-2">
+                  <div className="bg-blue-50 border border-blue-200 p-4">
+                    <h4 className="font-bold text-blue-900 mb-2 flex items-center gap-2">
                       <BookOpen className="w-4 h-4" />
                       Bull Market
                     </h4>
-                    <p className="text-sm text-blue-100">Extended period of rising stock prices, typically 20%+ above recent lows.</p>
+                    <p className="text-sm text-slate-600">Extended period of rising stock prices, typically 20%+ above recent lows.</p>
                   </div>
-                  <div className="bg-white/10 backdrop-blur-sm border border-white/20 p-4">
-                    <h4 className="font-bold text-white mb-2 flex items-center gap-2">
+                  <div className="bg-blue-50 border border-blue-200 p-4">
+                    <h4 className="font-bold text-blue-900 mb-2 flex items-center gap-2">
                       <BookOpen className="w-4 h-4" />
                       Bear Market
                     </h4>
-                    <p className="text-sm text-blue-100">Declining market with prices falling 20%+ from recent highs.</p>
+                    <p className="text-sm text-slate-600">Declining market with prices falling 20%+ from recent highs.</p>
                   </div>
-                  <div className="bg-white/10 backdrop-blur-sm border border-white/20 p-4">
-                    <h4 className="font-bold text-white mb-2 flex items-center gap-2">
+                  <div className="bg-blue-50 border border-blue-200 p-4">
+                    <h4 className="font-bold text-blue-900 mb-2 flex items-center gap-2">
                       <BookOpen className="w-4 h-4" />
                       Day Trading
                     </h4>
-                    <p className="text-sm text-blue-100">Buying and selling securities within the same trading day.</p>
+                    <p className="text-sm text-slate-600">Buying and selling securities within the same trading day.</p>
                   </div>
-                  <div className="bg-white/10 backdrop-blur-sm border border-white/20 p-4">
-                    <h4 className="font-bold text-white mb-2 flex items-center gap-2">
+                  <div className="bg-blue-50 border border-blue-200 p-4">
+                    <h4 className="font-bold text-blue-900 mb-2 flex items-center gap-2">
                       <BookOpen className="w-4 h-4" />
                       Stop Loss
                     </h4>
-                    <p className="text-sm text-blue-100">Order to sell a security when it reaches a certain price to limit losses.</p>
+                    <p className="text-sm text-slate-600">Order to sell a security when it reaches a certain price to limit losses.</p>
                   </div>
                 </div>
               </div>
