@@ -583,7 +583,7 @@ const Dashboard = () => {
                     data-testid="filter-politician-select"
                   >
                     <option value="">All Politicians</option>
-                    {allUSPoliticians.map((politician, index) => (
+                    {politicianOptions.map((politician, index) => (
                       <option key={index} value={politician}>{politician}</option>
                     ))}
                   </select>
