@@ -170,11 +170,13 @@ class CongressionalTradingAPITester:
         """Test authentication endpoints"""
         print("\n=== TESTING AUTHENTICATION ENDPOINTS ===")
         
-        # Test user registration
+        # Test user registration with unique email
+        import time
+        unique_email = f"testuser{int(time.time())}@test.com"
         register_data = {
-            "email": "newuser@test.com",
+            "email": unique_email,
             "password": "password123",
-            "name": "New User"
+            "name": "Test User"
         }
         success, data = self.run_test("User Registration", "POST", "api/auth/register", 200, data=register_data)
         
@@ -204,6 +206,9 @@ class CongressionalTradingAPITester:
                 print(f"✅ Regular login successful")
                 print(f"   User: {data['user'].get('email')}")
                 print(f"   Subscription: {data['user'].get('subscription_status')}")
+                # Store regular user token for subscription testing
+                if not self.user_token:
+                    self.user_token = data['token']
             else:
                 print(f"⚠️  Login response missing token or user data")
         
