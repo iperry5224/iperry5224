@@ -325,6 +325,10 @@ def main():
     
     # Run all test suites
     tester.test_health_endpoints()
+    tester.test_authentication_endpoints()
+    tester.test_authenticated_endpoints()
+    tester.test_subscription_endpoints()
+    tester.test_trades_endpoint_verification()
     tester.test_statistics_endpoint()
     tester.test_trades_endpoints()
     tester.test_politicians_endpoints()
