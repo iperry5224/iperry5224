@@ -228,19 +228,22 @@ async def sync_congressional_trades():
             if trades_data:
                 new_trades_count = 0
                 for trade_data in trades_data[:200]:  # Process up to 200 trades
-                    # FMP API returns different field names - normalize them
-                    politician_name = (
-                        trade_data.get('firstName', '') + ' ' + trade_data.get('lastName', '')
-                    ).strip() or trade_data.get('representative', '') or trade_data.get('senator', '')
+                    # FMP stable API returns: firstName, lastName, party, state, etc.
+                    first_name = trade_data.get('firstName', trade_data.get('representative', ''))
+                    last_name = trade_data.get('lastName', '')
+                    politician_name = f"{first_name} {last_name}".strip()
+                    
+                    if not politician_name:
+                        politician_name = trade_data.get('representative', trade_data.get('senator', ''))
                     
                     # Determine party
                     party = trade_data.get('party', '')
                     state = trade_data.get('state', trade_data.get('district', ''))
-                    chamber = 'Senate' if 'senator' in str(trade_data).lower() or 'senate' in str(trade_data.get('type', '')).lower() else 'House'
+                    chamber = trade_data.get('chamber', 'House')
                     party_full = f"{party} {chamber} {state}".strip()
                     
                     # Get ticker symbol
-                    ticker = trade_data.get('symbol', trade_data.get('ticker', '')).upper()
+                    ticker = trade_data.get('symbol', trade_data.get('ticker', '')).upper() if trade_data.get('symbol') or trade_data.get('ticker') else ''
                     if not ticker or not politician_name:
                         continue
                     
@@ -251,8 +254,8 @@ async def sync_congressional_trades():
                     transaction_date = trade_data.get('transactionDate', trade_data.get('dateRecieved', ''))
                     filing_date = trade_data.get('disclosureDate', trade_data.get('dateRecieved', transaction_date))
                     
-                    # Get transaction type - FMP uses different formats
-                    trans_type = trade_data.get('type', trade_data.get('transactionType', '')).lower()
+                    # Get transaction type - FMP uses "Purchase", "Sale", "Sale (Full)", etc.
+                    trans_type = str(trade_data.get('type', trade_data.get('transactionType', ''))).lower()
                     if 'purchase' in trans_type or 'buy' in trans_type:
                         transaction_type = 'buy'
                     elif 'sale' in trans_type or 'sell' in trans_type:
@@ -262,15 +265,8 @@ async def sync_congressional_trades():
                     else:
                         transaction_type = trans_type.split()[0] if trans_type else 'unknown'
                     
-                    # Get amount
-                    amount = trade_data.get('amount', trade_data.get('amountRange', ''))
-                    if isinstance(amount, (int, float)):
-                        if amount >= 1000000:
-                            amount = f"${amount/1000000:.1f}M+"
-                        elif amount >= 1000:
-                            amount = f"${amount/1000:.0f}K+"
-                        else:
-                            amount = f"${amount}"
+                    # Get amount - FMP uses "amount" field like "$1,001 - $15,000"
+                    amount = trade_data.get('amount', '')
                     
                     # Get owner
                     owner = trade_data.get('owner', 'Self')
