@@ -23,6 +23,7 @@ db_name = os.environ['DB_NAME']
 finnhub_key = os.environ.get('FINNHUB_API_KEY', '')
 alpha_vantage_key = os.environ.get('ALPHA_VANTAGE_API_KEY', '')
 fmp_api_key = os.environ.get('FMP_API_KEY', '')
+quiver_api_key = os.environ.get('QUIVER_API_KEY', '')
 
 client = None
 db = None
