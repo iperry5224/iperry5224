@@ -294,11 +294,8 @@ class CongressionalTradingAPITester:
         # Test non-existent politician
         self.run_test("Non-existent Politician", "GET", "api/politician/NonExistentPolitician123", 404)
         
-        # Test non-existent stock (should return empty data or 404)
-        success, data = self.run_test("Non-existent Stock", "GET", "api/stocks/NONEXISTENT", 200)
-        if not success:
-            # Try 404 as alternative
-            self.run_test("Non-existent Stock (404)", "GET", "api/stocks/NONEXISTENT", 404)
+        # Test non-existent stock (should return 404)
+        self.run_test("Non-existent Stock", "GET", "api/stocks/NONEXISTENT", 404)
 
     def test_trades_endpoint_verification(self):
         """Verify trades endpoint still works (as requested in review)"""
