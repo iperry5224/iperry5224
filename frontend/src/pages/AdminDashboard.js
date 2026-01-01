@@ -127,6 +127,64 @@ const AdminDashboard = () => {
     });
   };
 
+  // Login screen
+  if (!isAuthenticated) {
+    return (
+      <div className="min-h-screen bg-slate-50 flex items-center justify-center">
+        <div className="bg-white border-2 border-slate-200 p-8 w-full max-w-md shadow-lg">
+          <div className="text-center mb-8">
+            <div className="w-16 h-16 bg-blue-900 flex items-center justify-center mx-auto mb-4">
+              <Lock className="w-8 h-8 text-white" />
+            </div>
+            <h1 className="text-2xl font-black font-primary uppercase tracking-tight text-slate-900">
+              Admin Access
+            </h1>
+            <p className="text-sm font-mono text-slate-500 mt-1">Enter password to continue</p>
+          </div>
+          
+          <form onSubmit={handleLogin}>
+            <div className="mb-4">
+              <label className="block text-sm font-bold text-slate-700 mb-2">Password</label>
+              <div className="relative">
+                <input
+                  type={showPassword ? 'text' : 'password'}
+                  value={passwordInput}
+                  onChange={(e) => setPasswordInput(e.target.value)}
+                  placeholder="Enter admin password"
+                  className="w-full p-3 pr-10 border border-slate-200 focus:border-blue-500 focus:ring-1 focus:ring-blue-500 outline-none"
+                  autoFocus
+                />
+                <button
+                  type="button"
+                  onClick={() => setShowPassword(!showPassword)}
+                  className="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600"
+                >
+                  {showPassword ? <EyeOff className="w-5 h-5" /> : <Eye className="w-5 h-5" />}
+                </button>
+              </div>
+              {authError && (
+                <p className="text-red-500 text-sm mt-2">{authError}</p>
+              )}
+            </div>
+            
+            <button
+              type="submit"
+              className="w-full bg-blue-900 hover:bg-blue-800 text-white font-bold py-3 px-6 transition-colors"
+            >
+              Access Dashboard
+            </button>
+          </form>
+          
+          <div className="mt-6 text-center">
+            <Link to="/dashboard" className="text-sm text-slate-500 hover:text-blue-600 transition-colors">
+              ← Back to Dashboard
+            </Link>
+          </div>
+        </div>
+      </div>
+    );
+  }
+
   return (
     <div className="min-h-screen bg-slate-50">
       {/* Header */}
@@ -144,13 +202,21 @@ const AdminDashboard = () => {
                 <p className="text-sm font-mono text-slate-500">Manage user feedback</p>
               </div>
             </div>
-            <button
-              onClick={fetchFeedback}
-              className="flex items-center gap-2 px-4 py-2 bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold transition-colors"
-            >
-              <RefreshCw className={`w-4 h-4 ${loading ? 'animate-spin' : ''}`} />
-              Refresh
-            </button>
+            <div className="flex items-center gap-3">
+              <button
+                onClick={fetchFeedback}
+                className="flex items-center gap-2 px-4 py-2 bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold transition-colors"
+              >
+                <RefreshCw className={`w-4 h-4 ${loading ? 'animate-spin' : ''}`} />
+                Refresh
+              </button>
+              <button
+                onClick={handleLogout}
+                className="flex items-center gap-2 px-4 py-2 bg-red-100 hover:bg-red-200 text-red-700 font-bold transition-colors"
+              >
+                Logout
+              </button>
+            </div>
           </div>
         </div>
       </div>
