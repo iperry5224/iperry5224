@@ -684,6 +684,36 @@ async def get_triggered_alerts(limit: int = Query(50, le=200)):
     
     return {"triggered_alerts": triggered, "count": len(triggered)}
 
+# Feedback endpoint
+class FeedbackCreate(BaseModel):
+    message: str
+    email: Optional[str] = None
+
+@api_router.post("/feedback")
+async def submit_feedback(feedback: FeedbackCreate):
+    """Submit user feedback"""
+    try:
+        feedback_doc = {
+            'message': feedback.message,
+            'email': feedback.email,
+            'submitted_at': datetime.now(timezone.utc).isoformat(),
+            'status': 'new'
+        }
+        
+        await db.feedback.insert_one(feedback_doc)
+        logger.info(f"New feedback received: {feedback.message[:50]}...")
+        
+        return {"message": "Feedback submitted successfully", "status": "success"}
+    except Exception as e:
+        logger.error(f"Error submitting feedback: {e}")
+        raise HTTPException(status_code=500, detail="Failed to submit feedback")
+
+@api_router.get("/feedback")
+async def get_feedback(limit: int = 50):
+    """Get all feedback (admin endpoint)"""
+    feedback_list = await db.feedback.find({}, {"_id": 0}).sort('submitted_at', -1).limit(limit).to_list(length=limit)
+    return {"feedback": feedback_list, "count": len(feedback_list)}
+
 app.include_router(api_router)
 
 @app.on_event("shutdown")
