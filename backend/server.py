@@ -714,6 +714,36 @@ async def get_feedback(limit: int = 50):
     feedback_list = await db.feedback.find({}, {"_id": 0}).sort('submitted_at', -1).limit(limit).to_list(length=limit)
     return {"feedback": feedback_list, "count": len(feedback_list)}
 
+class FeedbackUpdate(BaseModel):
+    status: str
+
+@api_router.patch("/feedback/{submitted_at}")
+async def update_feedback(submitted_at: str, update: FeedbackUpdate):
+    """Update feedback status"""
+    try:
+        result = await db.feedback.update_one(
+            {'submitted_at': submitted_at},
+            {'$set': {'status': update.status}}
+        )
+        if result.modified_count == 0:
+            raise HTTPException(status_code=404, detail="Feedback not found")
+        return {"message": "Feedback updated successfully"}
+    except Exception as e:
+        logger.error(f"Error updating feedback: {e}")
+        raise HTTPException(status_code=500, detail="Failed to update feedback")
+
+@api_router.delete("/feedback/{submitted_at}")
+async def delete_feedback(submitted_at: str):
+    """Delete feedback"""
+    try:
+        result = await db.feedback.delete_one({'submitted_at': submitted_at})
+        if result.deleted_count == 0:
+            raise HTTPException(status_code=404, detail="Feedback not found")
+        return {"message": "Feedback deleted successfully"}
+    except Exception as e:
+        logger.error(f"Error deleting feedback: {e}")
+        raise HTTPException(status_code=500, detail="Failed to delete feedback")
+
 app.include_router(api_router)
 
 @app.on_event("shutdown")
