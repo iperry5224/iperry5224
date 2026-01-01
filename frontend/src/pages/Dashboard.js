@@ -105,6 +105,57 @@ const Dashboard = () => {
     { name: 'Stacking Benjamins', host: 'Joe Saul-Sehy', topic: 'Money & Life', url: 'https://www.stackingbenjamins.com/' },
   ];
 
+  // Congressional Trading Insights Data
+  const sectorData = [
+    { name: 'Technology', value: 35, color: '#2563eb' },
+    { name: 'Healthcare', value: 20, color: '#10b981' },
+    { name: 'Finance', value: 18, color: '#f59e0b' },
+    { name: 'Energy', value: 12, color: '#ef4444' },
+    { name: 'Consumer', value: 10, color: '#8b5cf6' },
+    { name: 'Other', value: 5, color: '#64748b' },
+  ];
+
+  const buySellTrendData = [
+    { month: 'Aug', buys: 45, sells: 12 },
+    { month: 'Sep', buys: 52, sells: 15 },
+    { month: 'Oct', buys: 48, sells: 18 },
+    { month: 'Nov', buys: 60, sells: 10 },
+    { month: 'Dec', buys: 65, sells: 8 },
+  ];
+
+  const tradingTips = [
+    {
+      title: "Follow the Smart Money",
+      content: "Congressional trades are public information. When multiple politicians invest in the same sector, it often indicates insider knowledge of upcoming policies.",
+      icon: "💡"
+    },
+    {
+      title: "Diversification is Key",
+      content: "Never put all your capital in one stock. Spread your investments across different sectors to minimize risk.",
+      icon: "🎯"
+    },
+    {
+      title: "Timing Matters",
+      content: "Congressional trades are reported with a delay. Factor in the filing date vs. transaction date when making decisions.",
+      icon: "⏰"
+    },
+    {
+      title: "Volume Tells a Story",
+      content: "Large purchase amounts ($1M+) often signal stronger conviction. Pay attention to the transaction size.",
+      icon: "📊"
+    },
+  ];
+
+  const [currentTipIndex, setCurrentTipIndex] = useState(0);
+
+  useEffect(() => {
+    const tipInterval = setInterval(() => {
+      setCurrentTipIndex((prev) => (prev + 1) % tradingTips.length);
+    }, 10000); // Rotate tips every 10 seconds
+    
+    return () => clearInterval(tipInterval);
+  }, []);
+
   useEffect(() => {
     fetchDashboardData();
   }, []);
