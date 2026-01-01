@@ -380,6 +380,295 @@ async def root():
 async def health_check():
     return {"status": "healthy", "database": "connected"}
 
+# ============ AUTHENTICATION ============
+
+def hash_password(password: str) -> str:
+    """Hash a password using bcrypt"""
+    return bcrypt.hashpw(password.encode('utf-8'), bcrypt.gensalt()).decode('utf-8')
+
+def verify_password(password: str, hashed: str) -> bool:
+    """Verify a password against its hash"""
+    return bcrypt.checkpw(password.encode('utf-8'), hashed.encode('utf-8'))
+
+def create_token(user_id: str, email: str, is_admin: bool = False) -> str:
+    """Create a JWT token"""
+    payload = {
+        'user_id': user_id,
+        'email': email,
+        'is_admin': is_admin,
+        'exp': datetime.now(timezone.utc) + timedelta(days=30)
+    }
+    return jwt.encode(payload, jwt_secret, algorithm='HS256')
+
+def decode_token(token: str) -> Optional[Dict]:
+    """Decode and verify a JWT token"""
+    try:
+        payload = jwt.decode(token, jwt_secret, algorithms=['HS256'])
+        return payload
+    except jwt.ExpiredSignatureError:
+        return None
+    except jwt.InvalidTokenError:
+        return None
+
+async def get_current_user(credentials: HTTPAuthorizationCredentials = Depends(security)) -> Optional[Dict]:
+    """Get current user from JWT token"""
+    if not credentials:
+        return None
+    
+    payload = decode_token(credentials.credentials)
+    if not payload:
+        return None
+    
+    # Check if admin backdoor
+    if payload.get('is_admin') and payload.get('email') == ADMIN_USER_ID:
+        return {
+            'id': 'admin',
+            'email': ADMIN_USER_ID,
+            'name': 'Admin',
+            'subscription_status': 'active',
+            'is_admin': True
+        }
+    
+    # Get user from database
+    user = await db.users.find_one({'_id': ObjectId(payload['user_id'])})
+    if not user:
+        return None
+    
+    return {
+        'id': str(user['_id']),
+        'email': user['email'],
+        'name': user.get('name', ''),
+        'subscription_status': user.get('subscription_status', 'inactive'),
+        'is_admin': user.get('is_admin', False)
+    }
+
+@api_router.post("/auth/register")
+async def register(user_data: UserRegister):
+    """Register a new user"""
+    # Check if email already exists
+    existing = await db.users.find_one({'email': user_data.email.lower()})
+    if existing:
+        raise HTTPException(status_code=400, detail="Email already registered")
+    
+    # Create user
+    user_doc = {
+        'email': user_data.email.lower(),
+        'password_hash': hash_password(user_data.password),
+        'name': user_data.name,
+        'subscription_status': 'inactive',
+        'is_admin': False,
+        'created_at': datetime.now(timezone.utc).isoformat()
+    }
+    
+    result = await db.users.insert_one(user_doc)
+    user_id = str(result.inserted_id)
+    
+    # Create token
+    token = create_token(user_id, user_data.email.lower())
+    
+    return {
+        'message': 'Registration successful',
+        'token': token,
+        'user': {
+            'id': user_id,
+            'email': user_data.email.lower(),
+            'name': user_data.name,
+            'subscription_status': 'inactive',
+            'is_admin': False
+        }
+    }
+
+@api_router.post("/auth/login")
+async def login(credentials: UserLogin):
+    """Login user"""
+    # Check for admin backdoor
+    if credentials.email == ADMIN_USER_ID and credentials.password == ADMIN_PASSWORD:
+        token = create_token('admin', ADMIN_USER_ID, is_admin=True)
+        return {
+            'message': 'Admin login successful',
+            'token': token,
+            'user': {
+                'id': 'admin',
+                'email': ADMIN_USER_ID,
+                'name': 'Admin',
+                'subscription_status': 'active',
+                'is_admin': True
+            }
+        }
+    
+    # Regular user login
+    user = await db.users.find_one({'email': credentials.email.lower()})
+    if not user:
+        raise HTTPException(status_code=401, detail="Invalid email or password")
+    
+    if not verify_password(credentials.password, user['password_hash']):
+        raise HTTPException(status_code=401, detail="Invalid email or password")
+    
+    user_id = str(user['_id'])
+    token = create_token(user_id, user['email'], user.get('is_admin', False))
+    
+    return {
+        'message': 'Login successful',
+        'token': token,
+        'user': {
+            'id': user_id,
+            'email': user['email'],
+            'name': user.get('name', ''),
+            'subscription_status': user.get('subscription_status', 'inactive'),
+            'is_admin': user.get('is_admin', False)
+        }
+    }
+
+@api_router.get("/auth/me")
+async def get_me(current_user: Dict = Depends(get_current_user)):
+    """Get current user info"""
+    if not current_user:
+        raise HTTPException(status_code=401, detail="Not authenticated")
+    return current_user
+
+# ============ STRIPE SUBSCRIPTION ============
+
+from emergentintegrations.payments.stripe.checkout import StripeCheckout, CheckoutSessionRequest
+
+@api_router.post("/subscription/checkout")
+async def create_checkout_session(request: Request, current_user: Dict = Depends(get_current_user)):
+    """Create Stripe checkout session for subscription"""
+    if not current_user:
+        raise HTTPException(status_code=401, detail="Not authenticated")
+    
+    if current_user.get('subscription_status') == 'active':
+        raise HTTPException(status_code=400, detail="Already subscribed")
+    
+    # Get the host URL from request
+    host_url = str(request.base_url).rstrip('/')
+    webhook_url = f"{host_url}/api/webhook/stripe"
+    
+    # Initialize Stripe
+    stripe_checkout = StripeCheckout(api_key=stripe_api_key, webhook_url=webhook_url)
+    
+    # Create checkout request
+    checkout_request = CheckoutSessionRequest(
+        amount=SUBSCRIPTION_PRICE,
+        currency="usd",
+        success_url=f"{host_url.replace('/api', '').replace(':8001', ':3000')}/subscription/success?session_id={{CHECKOUT_SESSION_ID}}",
+        cancel_url=f"{host_url.replace('/api', '').replace(':8001', ':3000')}/subscription/cancel",
+        metadata={
+            'user_id': current_user['id'],
+            'email': current_user['email'],
+            'type': 'subscription'
+        }
+    )
+    
+    session = await stripe_checkout.create_checkout_session(checkout_request)
+    
+    # Create payment transaction record
+    await db.payment_transactions.insert_one({
+        'session_id': session.session_id,
+        'user_id': current_user['id'],
+        'email': current_user['email'],
+        'amount': SUBSCRIPTION_PRICE,
+        'currency': 'usd',
+        'payment_status': 'pending',
+        'created_at': datetime.now(timezone.utc).isoformat()
+    })
+    
+    return {
+        'checkout_url': session.url,
+        'session_id': session.session_id
+    }
+
+@api_router.get("/subscription/status/{session_id}")
+async def check_subscription_status(session_id: str, current_user: Dict = Depends(get_current_user)):
+    """Check status of subscription payment"""
+    if not current_user:
+        raise HTTPException(status_code=401, detail="Not authenticated")
+    
+    host_url = "https://placeholder.com"  # Webhook URL not needed for status check
+    stripe_checkout = StripeCheckout(api_key=stripe_api_key, webhook_url=host_url)
+    
+    try:
+        status = await stripe_checkout.get_checkout_status(session_id)
+        
+        # Update transaction record
+        await db.payment_transactions.update_one(
+            {'session_id': session_id},
+            {'$set': {
+                'payment_status': status.payment_status,
+                'status': status.status,
+                'updated_at': datetime.now(timezone.utc).isoformat()
+            }}
+        )
+        
+        # If payment successful, activate subscription
+        if status.payment_status == 'paid':
+            # Check if already processed
+            transaction = await db.payment_transactions.find_one({'session_id': session_id})
+            if transaction and not transaction.get('processed'):
+                # Update user subscription status
+                if current_user['id'] != 'admin':
+                    await db.users.update_one(
+                        {'_id': ObjectId(current_user['id'])},
+                        {'$set': {
+                            'subscription_status': 'active',
+                            'subscription_started_at': datetime.now(timezone.utc).isoformat()
+                        }}
+                    )
+                
+                # Mark transaction as processed
+                await db.payment_transactions.update_one(
+                    {'session_id': session_id},
+                    {'$set': {'processed': True}}
+                )
+        
+        return {
+            'status': status.status,
+            'payment_status': status.payment_status,
+            'amount_total': status.amount_total,
+            'currency': status.currency
+        }
+    except Exception as e:
+        logger.error(f"Error checking subscription status: {e}")
+        raise HTTPException(status_code=500, detail="Failed to check payment status")
+
+@api_router.post("/webhook/stripe")
+async def stripe_webhook(request: Request):
+    """Handle Stripe webhooks"""
+    try:
+        body = await request.body()
+        signature = request.headers.get("Stripe-Signature")
+        
+        host_url = str(request.base_url).rstrip('/')
+        webhook_url = f"{host_url}/api/webhook/stripe"
+        stripe_checkout = StripeCheckout(api_key=stripe_api_key, webhook_url=webhook_url)
+        
+        webhook_response = await stripe_checkout.handle_webhook(body, signature)
+        
+        logger.info(f"Webhook received: {webhook_response.event_type}")
+        
+        if webhook_response.payment_status == 'paid':
+            # Update transaction and user
+            transaction = await db.payment_transactions.find_one({'session_id': webhook_response.session_id})
+            if transaction and not transaction.get('processed'):
+                user_id = webhook_response.metadata.get('user_id')
+                if user_id and user_id != 'admin':
+                    try:
+                        await db.users.update_one(
+                            {'_id': ObjectId(user_id)},
+                            {'$set': {'subscription_status': 'active'}}
+                        )
+                    except:
+                        pass
+                
+                await db.payment_transactions.update_one(
+                    {'session_id': webhook_response.session_id},
+                    {'$set': {'processed': True, 'payment_status': 'paid'}}
+                )
+        
+        return {"status": "received"}
+    except Exception as e:
+        logger.error(f"Webhook error: {e}")
+        return {"status": "error", "message": str(e)}
+
 @api_router.get("/trades")
 async def get_trades(
     politician: Optional[str] = Query(None),
