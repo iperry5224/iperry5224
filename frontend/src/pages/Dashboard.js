@@ -303,68 +303,80 @@ const Dashboard = () => {
 
         {/* Statistics Cards */}
         <div className="grid grid-cols-1 md:grid-cols-4 gap-6 mb-8">
-          <motion.button
+          <motion.div
             initial={{ opacity: 0, y: 20 }}
             animate={{ opacity: 1, y: 0 }}
-            onClick={() => handleStatClick('total')}
-            className="bg-white p-6 border-l-4 border-blue-900 shadow-sm hover:shadow-md transition-all cursor-pointer text-left"
+            className="bg-white p-6 border-l-4 border-blue-900 shadow-sm"
             data-testid="stat-total-trades"
           >
             <div className="flex items-center justify-between mb-2">
               <p className="font-mono text-xs uppercase tracking-wider text-slate-500">Total Trades</p>
               <Activity className="w-5 h-5 text-blue-900" />
             </div>
-            <p className="text-3xl font-bold font-mono text-slate-900">{statistics?.total_trades || 0}</p>
-            <p className="text-xs text-blue-600 mt-2 font-mono">Click to view all</p>
-          </motion.button>
+            <button
+              onClick={() => handleStatClick('total')}
+              className="text-3xl font-bold font-mono text-blue-900 hover:text-blue-700 transition-colors cursor-pointer underline decoration-2 underline-offset-4"
+            >
+              {statistics?.total_trades || 0}
+            </button>
+          </motion.div>
 
-          <motion.button
+          <motion.div
             initial={{ opacity: 0, y: 20 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ delay: 0.1 }}
-            onClick={() => handleStatClick('24h')}
-            className="bg-white p-6 border-l-4 border-blue-600 shadow-sm hover:shadow-md transition-all cursor-pointer text-left"
+            className="bg-white p-6 border-l-4 border-blue-600 shadow-sm"
             data-testid="stat-recent-trades"
           >
             <div className="flex items-center justify-between mb-2">
               <p className="font-mono text-xs uppercase tracking-wider text-slate-500">24H Activity</p>
               <TrendingUp className="w-5 h-5 text-blue-600" />
             </div>
-            <p className="text-3xl font-bold font-mono text-slate-900">{statistics?.recent_trades_24h || 0}</p>
-            <p className="text-xs text-blue-600 mt-2 font-mono">Click to view recent</p>
-          </motion.button>
+            <button
+              onClick={() => handleStatClick('24h')}
+              className="text-3xl font-bold font-mono text-blue-600 hover:text-blue-500 transition-colors cursor-pointer underline decoration-2 underline-offset-4"
+            >
+              {statistics?.recent_trades_24h || 0}
+            </button>
+          </motion.div>
 
-          <motion.button
+          <motion.div
             initial={{ opacity: 0, y: 20 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ delay: 0.2 }}
-            onClick={() => handleStatClick('buys')}
-            className="bg-white p-6 border-l-4 border-green-600 shadow-sm hover:shadow-md transition-all cursor-pointer text-left"
+            className="bg-white p-6 border-l-4 border-green-600 shadow-sm"
             data-testid="stat-buy-count"
           >
             <div className="flex items-center justify-between mb-2">
               <p className="font-mono text-xs uppercase tracking-wider text-slate-500">Buys</p>
               <ArrowUpRight className="w-5 h-5 text-green-600" />
             </div>
-            <p className="text-3xl font-bold font-mono text-slate-900">{statistics?.buy_count || 0}</p>
-            <p className="text-xs text-green-600 mt-2 font-mono">Click to view buys</p>
-          </motion.button>
+            <button
+              onClick={() => handleStatClick('buys')}
+              className="text-3xl font-bold font-mono text-green-600 hover:text-green-500 transition-colors cursor-pointer underline decoration-2 underline-offset-4"
+            >
+              {statistics?.buy_count || 0}
+            </button>
+          </motion.div>
 
-          <motion.button
+          <motion.div
             initial={{ opacity: 0, y: 20 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ delay: 0.3 }}
-            onClick={() => handleStatClick('sells')}
-            className="bg-white p-6 border-l-4 border-red-600 shadow-sm hover:shadow-md transition-all cursor-pointer text-left"
+            className="bg-white p-6 border-l-4 border-red-600 shadow-sm"
             data-testid="stat-sell-count"
           >
             <div className="flex items-center justify-between mb-2">
               <p className="font-mono text-xs uppercase tracking-wider text-slate-500">Sells</p>
               <TrendingDown className="w-5 h-5 text-red-600" />
             </div>
-            <p className="text-3xl font-bold font-mono text-slate-900">{statistics?.sell_count || 0}</p>
-            <p className="text-xs text-red-600 mt-2 font-mono">Click to view sells</p>
-          </motion.button>
+            <button
+              onClick={() => handleStatClick('sells')}
+              className="text-3xl font-bold font-mono text-red-600 hover:text-red-500 transition-colors cursor-pointer underline decoration-2 underline-offset-4"
+            >
+              {statistics?.sell_count || 0}
+            </button>
+          </motion.div>
         </div>
 
         {/* Main Content Grid */}
