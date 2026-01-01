@@ -41,7 +41,7 @@ const Login = () => {
             <img 
               src="/option23_logo.png" 
               alt="0ption23 Logo" 
-              className="h-20 mx-auto mb-2"
+              className="h-60 mx-auto mb-2"
             />
           </Link>
           <p className="text-sm font-mono text-slate-500">Sign in to your account</p>
