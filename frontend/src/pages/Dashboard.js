@@ -576,25 +576,22 @@ const Dashboard = () => {
                   <Newspaper className="w-5 h-5 text-blue-900" />
                   <h3 className="text-xl font-black font-primary uppercase tracking-tight text-slate-900">News</h3>
                 </div>
-                <p className="text-xs font-mono text-slate-500 mt-1">Financial News Outlets</p>
+                <p className="text-xs font-mono text-slate-500 mt-1">Financial & General News</p>
               </div>
-              <div className="p-4 space-y-2">
-                {newsOutlets.map((outlet, index) => (
-                  <a
-                    key={index}
-                    href={outlet.url}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="block border-b border-slate-100 py-2 hover:bg-slate-50 transition-colors group flex items-center justify-between"
-                    data-testid={`news-outlet-${index}`}
-                  >
-                    <div className="flex items-center gap-2">
-                      <span className="text-lg">{outlet.icon}</span>
-                      <p className="font-mono text-sm text-slate-900 group-hover:text-blue-900">{outlet.name}</p>
-                    </div>
-                    <ExternalLink className="w-3 h-3 text-slate-400 group-hover:text-blue-900" />
-                  </a>
-                ))}
+              <div className="p-4">
+                <select
+                  onChange={(e) => handleNewsSelect(e.target.value)}
+                  className="input-field w-full"
+                  defaultValue=""
+                  data-testid="news-outlet-select"
+                >
+                  <option value="" disabled>Select a news outlet...</option>
+                  {newsOutlets.map((outlet, index) => (
+                    <option key={index} value={outlet.url}>
+                      {outlet.name}
+                    </option>
+                  ))}
+                </select>
               </div>
             </div>
 
