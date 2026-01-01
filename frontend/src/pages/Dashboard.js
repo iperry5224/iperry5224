@@ -716,15 +716,35 @@ const Dashboard = () => {
                         outerRadius={80}
                         fill="#8884d8"
                         dataKey="value"
+                        onClick={handleSectorClick}
+                        style={{ cursor: 'pointer' }}
                       >
                         {sectorData.map((entry, index) => (
-                          <Cell key={`cell-${index}`} fill={entry.color} />
+                          <Cell 
+                            key={`cell-${index}`} 
+                            fill={entry.color}
+                            className="hover:opacity-80 transition-opacity cursor-pointer"
+                          />
                         ))}
                       </Pie>
-                      <Tooltip />
+                      <Tooltip 
+                        content={({ active, payload }) => {
+                          if (active && payload && payload.length) {
+                            const data = payload[0].payload;
+                            return (
+                              <div className="bg-white border border-slate-200 p-3 shadow-lg">
+                                <p className="font-bold text-slate-900">{data.name}</p>
+                                <p className="text-sm text-slate-600">{data.count || data.value} trades ({data.value}%)</p>
+                                <p className="text-xs text-blue-600 mt-1">Click to view trades →</p>
+                              </div>
+                            );
+                          }
+                          return null;
+                        }}
+                      />
                     </RechartsPie>
                   </ResponsiveContainer>
-                  <p className="text-xs text-slate-500 text-center mt-2">Where Congress is investing</p>
+                  <p className="text-xs text-slate-500 text-center mt-2">Click any sector to view trades</p>
                 </div>
 
                 {/* Buy/Sell Trend */}
