@@ -272,16 +272,18 @@ class CongressionalTradingAPITester:
                     print(f"⚠️  Checkout response missing required fields")
                     print(f"   Available keys: {list(data.keys())}")
         else:
-            print("⚠️  No user token available, testing with admin token")
-            if self.admin_token:
-                auth_headers = {'Authorization': f'Bearer {self.admin_token}'}
-                success, data = self.run_test("Create Checkout Session (Admin - Should Fail)", "POST", "api/subscription/checkout", 400, headers=auth_headers)
-                
-                if success and isinstance(data, dict):
-                    if 'detail' in data and 'Already subscribed' in data['detail']:
-                        print(f"✅ Admin checkout correctly rejected - Already subscribed")
-                    else:
-                        print(f"⚠️  Unexpected admin checkout response: {data}")
+            print("⚠️  No user token available for subscription testing")
+        
+        # Test admin checkout (should fail - already subscribed)
+        if self.admin_token:
+            auth_headers = {'Authorization': f'Bearer {self.admin_token}'}
+            success, data = self.run_test("Create Checkout Session (Admin - Should Fail)", "POST", "api/subscription/checkout", 400, headers=auth_headers)
+            
+            if success and isinstance(data, dict):
+                if 'detail' in data and 'Already subscribed' in data['detail']:
+                    print(f"✅ Admin checkout correctly rejected - Already subscribed")
+                else:
+                    print(f"⚠️  Unexpected admin checkout response: {data}")
         
         # Test subscription checkout without token (should fail)
         success, data = self.run_test("Checkout Without Auth", "POST", "api/subscription/checkout", 401)
