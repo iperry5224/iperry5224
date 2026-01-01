@@ -251,6 +251,13 @@ const Dashboard = () => {
     }
   };
 
+  const handleNewsSelect = (url) => {
+    if (url) {
+      window.open(url, '_blank');
+      toast.success('Opening news outlet...');
+    }
+  };
+
   const handleTradeClick = (trade, action) => {
     setSelectedTrade({ ...trade, action });
     setShowTradeModal(true);
