@@ -253,22 +253,30 @@ class CongressionalTradingAPITester:
         """Test subscription endpoints"""
         print("\n=== TESTING SUBSCRIPTION ENDPOINTS ===")
         
-        if not self.admin_token:
-            print("⚠️  No admin token available, skipping subscription tests")
-            return
-        
-        # Test subscription checkout with valid token
-        auth_headers = {'Authorization': f'Bearer {self.admin_token}'}
-        success, data = self.run_test("Create Checkout Session", "POST", "api/subscription/checkout", 200, headers=auth_headers)
-        
-        if success and isinstance(data, dict):
-            if 'checkout_url' in data and 'session_id' in data:
-                print(f"✅ Checkout session created successfully")
-                print(f"   Session ID: {data.get('session_id')}")
-                print(f"   Checkout URL present: {'checkout_url' in data}")
-            else:
-                print(f"⚠️  Checkout response missing required fields")
-                print(f"   Available keys: {list(data.keys())}")
+        # Test subscription checkout with regular user token (not admin)
+        if self.user_token:
+            auth_headers = {'Authorization': f'Bearer {self.user_token}'}
+            success, data = self.run_test("Create Checkout Session (Regular User)", "POST", "api/subscription/checkout", 200, headers=auth_headers)
+            
+            if success and isinstance(data, dict):
+                if 'checkout_url' in data and 'session_id' in data:
+                    print(f"✅ Checkout session created successfully")
+                    print(f"   Session ID: {data.get('session_id')}")
+                    print(f"   Checkout URL present: {'checkout_url' in data}")
+                else:
+                    print(f"⚠️  Checkout response missing required fields")
+                    print(f"   Available keys: {list(data.keys())}")
+        else:
+            print("⚠️  No user token available, testing with admin token")
+            if self.admin_token:
+                auth_headers = {'Authorization': f'Bearer {self.admin_token}'}
+                success, data = self.run_test("Create Checkout Session (Admin - Should Fail)", "POST", "api/subscription/checkout", 400, headers=auth_headers)
+                
+                if success and isinstance(data, dict):
+                    if 'detail' in data and 'Already subscribed' in data['detail']:
+                        print(f"✅ Admin checkout correctly rejected - Already subscribed")
+                    else:
+                        print(f"⚠️  Unexpected admin checkout response: {data}")
         
         # Test subscription checkout without token (should fail)
         success, data = self.run_test("Checkout Without Auth", "POST", "api/subscription/checkout", 401)
