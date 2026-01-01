@@ -166,7 +166,112 @@ class CongressionalTradingAPITester:
                 ticker = first_stock['ticker']
                 self.run_test(f"Get Stock Detail: {ticker}", "GET", f"api/stocks/{ticker}", 200)
 
-    def test_error_handling(self):
+    def test_authentication_endpoints(self):
+        """Test authentication endpoints"""
+        print("\n=== TESTING AUTHENTICATION ENDPOINTS ===")
+        
+        # Test user registration
+        register_data = {
+            "email": "newuser@test.com",
+            "password": "password123",
+            "name": "New User"
+        }
+        success, data = self.run_test("User Registration", "POST", "api/auth/register", 200, data=register_data)
+        
+        if success and isinstance(data, dict):
+            if 'token' in data and 'user' in data:
+                user = data['user']
+                if user.get('subscription_status') == 'inactive':
+                    print(f"✅ Registration successful - User created with inactive subscription")
+                    print(f"   User ID: {user.get('id')}")
+                    print(f"   Email: {user.get('email')}")
+                    print(f"   Subscription: {user.get('subscription_status')}")
+                    self.user_token = data['token']
+                else:
+                    print(f"⚠️  User created but subscription status is: {user.get('subscription_status')}")
+            else:
+                print(f"⚠️  Registration response missing token or user data")
+        
+        # Test regular user login
+        login_data = {
+            "email": "test@example.com",
+            "password": "test123"
+        }
+        success, data = self.run_test("Regular User Login", "POST", "api/auth/login", 200, data=login_data)
+        
+        if success and isinstance(data, dict):
+            if 'token' in data and 'user' in data:
+                print(f"✅ Regular login successful")
+                print(f"   User: {data['user'].get('email')}")
+                print(f"   Subscription: {data['user'].get('subscription_status')}")
+            else:
+                print(f"⚠️  Login response missing token or user data")
+        
+        # Test admin backdoor login
+        admin_login_data = {
+            "email": "celebration23",
+            "password": "k33pwinning2026"
+        }
+        success, data = self.run_test("Admin Backdoor Login", "POST", "api/auth/login", 200, data=admin_login_data)
+        
+        if success and isinstance(data, dict):
+            if 'token' in data and 'user' in data:
+                user = data['user']
+                if user.get('is_admin') and user.get('subscription_status') == 'active':
+                    print(f"✅ Admin backdoor successful - Full access granted")
+                    print(f"   Admin status: {user.get('is_admin')}")
+                    print(f"   Subscription: {user.get('subscription_status')}")
+                    self.admin_token = data['token']
+                else:
+                    print(f"⚠️  Admin login but missing admin privileges or active subscription")
+                    print(f"   Admin: {user.get('is_admin')}, Subscription: {user.get('subscription_status')}")
+            else:
+                print(f"⚠️  Admin login response missing token or user data")
+
+    def test_authenticated_endpoints(self):
+        """Test endpoints that require authentication"""
+        print("\n=== TESTING AUTHENTICATED ENDPOINTS ===")
+        
+        if not self.admin_token:
+            print("⚠️  No admin token available, skipping authenticated tests")
+            return
+        
+        # Test /api/auth/me with admin token
+        auth_headers = {'Authorization': f'Bearer {self.admin_token}'}
+        success, data = self.run_test("Get User Info (Admin)", "GET", "api/auth/me", 200, headers=auth_headers)
+        
+        if success and isinstance(data, dict):
+            if data.get('is_admin') and data.get('subscription_status') == 'active':
+                print(f"✅ Admin user info retrieved successfully")
+                print(f"   Email: {data.get('email')}")
+                print(f"   Admin: {data.get('is_admin')}")
+                print(f"   Subscription: {data.get('subscription_status')}")
+            else:
+                print(f"⚠️  User info missing admin privileges or active subscription")
+
+    def test_subscription_endpoints(self):
+        """Test subscription endpoints"""
+        print("\n=== TESTING SUBSCRIPTION ENDPOINTS ===")
+        
+        if not self.admin_token:
+            print("⚠️  No admin token available, skipping subscription tests")
+            return
+        
+        # Test subscription checkout with valid token
+        auth_headers = {'Authorization': f'Bearer {self.admin_token}'}
+        success, data = self.run_test("Create Checkout Session", "POST", "api/subscription/checkout", 200, headers=auth_headers)
+        
+        if success and isinstance(data, dict):
+            if 'checkout_url' in data and 'session_id' in data:
+                print(f"✅ Checkout session created successfully")
+                print(f"   Session ID: {data.get('session_id')}")
+                print(f"   Checkout URL present: {'checkout_url' in data}")
+            else:
+                print(f"⚠️  Checkout response missing required fields")
+                print(f"   Available keys: {list(data.keys())}")
+        
+        # Test subscription checkout without token (should fail)
+        success, data = self.run_test("Checkout Without Auth", "POST", "api/subscription/checkout", 401)
         """Test error handling"""
         print("\n=== TESTING ERROR HANDLING ===")
         
