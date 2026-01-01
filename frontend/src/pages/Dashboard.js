@@ -188,6 +188,48 @@ const Dashboard = () => {
     toast.success('Filters cleared');
   };
 
+  const handleStatClick = async (statType) => {
+    try {
+      let filters = {};
+      
+      switch(statType) {
+        case 'total':
+          // Show all trades
+          clearFilters();
+          toast.success('Showing all trades');
+          return;
+        case '24h':
+          // Show trades from last 24 hours
+          const tradesData = await tradesAPI.getTrades({ limit: 100 });
+          const now = new Date();
+          const yesterday = new Date(now.getTime() - 24 * 60 * 60 * 1000);
+          const recentTrades = tradesData.trades.filter(trade => {
+            const tradeDate = new Date(trade.transaction_date);
+            return tradeDate >= yesterday;
+          });
+          setTrades(recentTrades);
+          toast.success('Showing 24H activity');
+          break;
+        case 'buys':
+          filters.transaction_type = 'buy';
+          setFilterType('buy');
+          const buyData = await tradesAPI.getTrades(filters);
+          setTrades(buyData.trades);
+          toast.success('Showing buy transactions');
+          break;
+        case 'sells':
+          filters.transaction_type = 'sell';
+          setFilterType('sell');
+          const sellData = await tradesAPI.getTrades(filters);
+          setTrades(sellData.trades);
+          toast.success('Showing sell transactions');
+          break;
+      }
+    } catch (error) {
+      toast.error('Failed to filter data');
+    }
+  };
+
   const handleNewsSearch = () => {
     if (!newsSearch.trim()) {
       toast.error('Please enter a search term');
