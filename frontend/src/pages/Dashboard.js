@@ -105,15 +105,137 @@ const Dashboard = () => {
     { name: 'Stacking Benjamins', host: 'Joe Saul-Sehy', topic: 'Money & Life', url: 'https://www.stackingbenjamins.com/' },
   ];
 
-  // Congressional Trading Insights Data
-  const sectorData = [
-    { name: 'Technology', value: 35, color: '#2563eb' },
-    { name: 'Healthcare', value: 20, color: '#10b981' },
-    { name: 'Finance', value: 18, color: '#f59e0b' },
-    { name: 'Energy', value: 12, color: '#ef4444' },
-    { name: 'Consumer', value: 10, color: '#8b5cf6' },
-    { name: 'Other', value: 5, color: '#64748b' },
-  ];
+  // Sector mapping for common stock tickers
+  const sectorMapping = {
+    // Technology
+    'AAPL': 'Technology', 'MSFT': 'Technology', 'GOOGL': 'Technology', 'GOOG': 'Technology',
+    'META': 'Technology', 'NVDA': 'Technology', 'AMD': 'Technology', 'INTC': 'Technology',
+    'CRM': 'Technology', 'ORCL': 'Technology', 'ADBE': 'Technology', 'CSCO': 'Technology',
+    'IBM': 'Technology', 'NOW': 'Technology', 'PLTR': 'Technology', 'SNOW': 'Technology',
+    'NET': 'Technology', 'DDOG': 'Technology', 'ZS': 'Technology', 'CRWD': 'Technology',
+    'PANW': 'Technology', 'FTNT': 'Technology', 'AVGO': 'Technology', 'QCOM': 'Technology',
+    'TXN': 'Technology', 'MU': 'Technology', 'AMAT': 'Technology', 'LRCX': 'Technology',
+    'KLAC': 'Technology', 'MRVL': 'Technology', 'TSM': 'Technology', 'ASML': 'Technology',
+    'SOUN': 'Technology', 'AI': 'Technology', 'IONQ': 'Technology', 'QUBT': 'Technology',
+    // Healthcare
+    'JNJ': 'Healthcare', 'UNH': 'Healthcare', 'PFE': 'Healthcare', 'ABBV': 'Healthcare',
+    'MRK': 'Healthcare', 'LLY': 'Healthcare', 'TMO': 'Healthcare', 'ABT': 'Healthcare',
+    'DHR': 'Healthcare', 'BMY': 'Healthcare', 'AMGN': 'Healthcare', 'GILD': 'Healthcare',
+    'ISRG': 'Healthcare', 'VRTX': 'Healthcare', 'REGN': 'Healthcare', 'ZTS': 'Healthcare',
+    'MRNA': 'Healthcare', 'BIIB': 'Healthcare', 'HUM': 'Healthcare', 'CI': 'Healthcare',
+    'CVS': 'Healthcare', 'MCK': 'Healthcare', 'CAH': 'Healthcare', 'ABC': 'Healthcare',
+    // Finance
+    'JPM': 'Finance', 'BAC': 'Finance', 'WFC': 'Finance', 'GS': 'Finance',
+    'MS': 'Finance', 'C': 'Finance', 'USB': 'Finance', 'PNC': 'Finance',
+    'SCHW': 'Finance', 'BLK': 'Finance', 'AXP': 'Finance', 'V': 'Finance',
+    'MA': 'Finance', 'PYPL': 'Finance', 'SQ': 'Finance', 'COIN': 'Finance',
+    'KKR': 'Finance', 'APO': 'Finance', 'BX': 'Finance', 'KR': 'Finance',
+    'TFC': 'Finance', 'COF': 'Finance', 'DFS': 'Finance', 'AIG': 'Finance',
+    'MET': 'Finance', 'PRU': 'Finance', 'ALL': 'Finance', 'TRV': 'Finance',
+    'HY': 'Finance', 'FIS': 'Finance', 'FISV': 'Finance', 'GPN': 'Finance',
+    // Energy
+    'XOM': 'Energy', 'CVX': 'Energy', 'COP': 'Energy', 'SLB': 'Energy',
+    'EOG': 'Energy', 'PXD': 'Energy', 'MPC': 'Energy', 'VLO': 'Energy',
+    'PSX': 'Energy', 'OXY': 'Energy', 'HAL': 'Energy', 'BKR': 'Energy',
+    'KMI': 'Energy', 'WMB': 'Energy', 'OKE': 'Energy', 'ET': 'Energy',
+    'DVN': 'Energy', 'FANG': 'Energy', 'HES': 'Energy', 'MRO': 'Energy',
+    'APA': 'Energy', 'CTRA': 'Energy', 'EQT': 'Energy', 'AR': 'Energy',
+    // Consumer
+    'AMZN': 'Consumer', 'WMT': 'Consumer', 'HD': 'Consumer', 'COST': 'Consumer',
+    'NKE': 'Consumer', 'SBUX': 'Consumer', 'MCD': 'Consumer', 'TGT': 'Consumer',
+    'LOW': 'Consumer', 'TJX': 'Consumer', 'ROST': 'Consumer', 'DG': 'Consumer',
+    'DLTR': 'Consumer', 'BBY': 'Consumer', 'EBAY': 'Consumer', 'ETSY': 'Consumer',
+    'PG': 'Consumer', 'KO': 'Consumer', 'PEP': 'Consumer', 'PM': 'Consumer',
+    'MO': 'Consumer', 'CL': 'Consumer', 'EL': 'Consumer', 'KMB': 'Consumer',
+    'GIS': 'Consumer', 'K': 'Consumer', 'KHC': 'Consumer', 'MDLZ': 'Consumer',
+    'HSY': 'Consumer', 'SJM': 'Consumer', 'CPB': 'Consumer', 'HRL': 'Consumer',
+    'CBRL': 'Consumer', 'DRI': 'Consumer', 'CMG': 'Consumer', 'YUM': 'Consumer',
+    'TSLA': 'Consumer', 'F': 'Consumer', 'GM': 'Consumer', 'RIVN': 'Consumer',
+    // Industrial
+    'CAT': 'Industrial', 'DE': 'Industrial', 'BA': 'Industrial', 'HON': 'Industrial',
+    'UPS': 'Industrial', 'FDX': 'Industrial', 'UNP': 'Industrial', 'CSX': 'Industrial',
+    'NSC': 'Industrial', 'LMT': 'Industrial', 'RTX': 'Industrial', 'NOC': 'Industrial',
+    'GD': 'Industrial', 'GE': 'Industrial', 'MMM': 'Industrial', 'EMR': 'Industrial',
+    'ETN': 'Industrial', 'ROK': 'Industrial', 'CMI': 'Industrial', 'PH': 'Industrial',
+    // Telecom & Utilities
+    'VZ': 'Telecom', 'T': 'Telecom', 'TMUS': 'Telecom', 'CMCSA': 'Telecom',
+    'CHTR': 'Telecom', 'DIS': 'Telecom', 'NFLX': 'Telecom', 'WBD': 'Telecom',
+    'NEE': 'Utilities', 'DUK': 'Utilities', 'SO': 'Utilities', 'D': 'Utilities',
+    'AEP': 'Utilities', 'EXC': 'Utilities', 'SRE': 'Utilities', 'XEL': 'Utilities',
+    // Real Estate
+    'AMT': 'Real Estate', 'PLD': 'Real Estate', 'CCI': 'Real Estate', 'EQIX': 'Real Estate',
+    'SPG': 'Real Estate', 'O': 'Real Estate', 'WELL': 'Real Estate', 'AVB': 'Real Estate',
+  };
+
+  const sectorColors = {
+    'Technology': '#2563eb',
+    'Healthcare': '#10b981',
+    'Finance': '#f59e0b',
+    'Energy': '#ef4444',
+    'Consumer': '#8b5cf6',
+    'Industrial': '#06b6d4',
+    'Telecom': '#ec4899',
+    'Utilities': '#84cc16',
+    'Real Estate': '#f97316',
+    'Other': '#64748b',
+  };
+
+  // State for sector modal
+  const [showSectorModal, setShowSectorModal] = useState(false);
+  const [selectedSector, setSelectedSector] = useState(null);
+  const [sectorTrades, setSectorTrades] = useState([]);
+
+  // Calculate real sector breakdown from trades
+  const calculateSectorData = () => {
+    const sectorCounts = {};
+    let totalMapped = 0;
+
+    trades.forEach(trade => {
+      const ticker = trade.ticker?.toUpperCase();
+      const sector = sectorMapping[ticker] || 'Other';
+      sectorCounts[sector] = (sectorCounts[sector] || 0) + 1;
+      totalMapped++;
+    });
+
+    if (totalMapped === 0) {
+      return [{ name: 'No Data', value: 100, color: '#64748b' }];
+    }
+
+    return Object.entries(sectorCounts)
+      .map(([name, count]) => ({
+        name,
+        value: Math.round((count / totalMapped) * 100),
+        count,
+        color: sectorColors[name] || '#64748b',
+      }))
+      .sort((a, b) => b.value - a.value);
+  };
+
+  const sectorData = calculateSectorData();
+
+  // Handle sector click - show trades for that sector
+  const handleSectorClick = (data) => {
+    const sectorName = data.name;
+    if (sectorName === 'No Data') return;
+
+    // Get all tickers for this sector
+    const sectorTickers = Object.entries(sectorMapping)
+      .filter(([ticker, sector]) => sector === sectorName)
+      .map(([ticker]) => ticker);
+
+    // Filter trades for this sector
+    const filteredTrades = trades.filter(trade => {
+      const ticker = trade.ticker?.toUpperCase();
+      if (sectorName === 'Other') {
+        return !sectorMapping[ticker];
+      }
+      return sectorTickers.includes(ticker);
+    });
+
+    setSelectedSector(sectorName);
+    setSectorTrades(filteredTrades);
+    setShowSectorModal(true);
+  };
 
   const buySellTrendData = [
     { month: 'Aug', buys: 45, sells: 12 },
