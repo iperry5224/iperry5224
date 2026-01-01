@@ -809,6 +809,78 @@ async def stripe_webhook(request: Request):
         logger.error(f"Webhook error: {e}")
         return {"status": "error", "message": str(e)}
 
+@api_router.post("/subscription/cancel")
+async def cancel_subscription(current_user: Dict = Depends(get_current_user)):
+    """Cancel user subscription"""
+    if not current_user:
+        raise HTTPException(status_code=401, detail="Not authenticated")
+    
+    if current_user.get('is_admin'):
+        raise HTTPException(status_code=400, detail="Admin accounts cannot be cancelled")
+    
+    if current_user.get('subscription_status') != 'active':
+        raise HTTPException(status_code=400, detail="No active subscription to cancel")
+    
+    # Update user subscription status
+    await db.users.update_one(
+        {'_id': ObjectId(current_user['id'])},
+        {
+            '$set': {
+                'subscription_status': 'cancelled',
+                'subscription_cancelled_at': datetime.now(timezone.utc).isoformat()
+            }
+        }
+    )
+    
+    # Log the cancellation
+    await db.subscription_events.insert_one({
+        'user_id': current_user['id'],
+        'email': current_user['email'],
+        'event_type': 'cancelled',
+        'created_at': datetime.now(timezone.utc).isoformat()
+    })
+    
+    logger.info(f"Subscription cancelled for user: {current_user['email']}")
+    
+    return {
+        'message': 'Subscription cancelled successfully',
+        'subscription_status': 'cancelled'
+    }
+
+@api_router.post("/subscription/reactivate")
+async def reactivate_subscription(request: Request, current_user: Dict = Depends(get_current_user)):
+    """Reactivate a cancelled subscription"""
+    if not current_user:
+        raise HTTPException(status_code=401, detail="Not authenticated")
+    
+    if current_user.get('subscription_status') == 'active':
+        raise HTTPException(status_code=400, detail="Subscription is already active")
+    
+    # Redirect to checkout for new payment
+    host_url = str(request.base_url).rstrip('/')
+    webhook_url = f"{host_url}/api/webhook/stripe"
+    
+    stripe_checkout = StripeCheckout(api_key=stripe_api_key, webhook_url=webhook_url)
+    
+    checkout_request = CheckoutSessionRequest(
+        amount=SUBSCRIPTION_PRICE,
+        currency="usd",
+        success_url=f"{host_url.replace('/api', '').replace(':8001', ':3000')}/subscription/success?session_id={{CHECKOUT_SESSION_ID}}",
+        cancel_url=f"{host_url.replace('/api', '').replace(':8001', ':3000')}/subscription/cancel",
+        metadata={
+            'user_id': current_user['id'],
+            'email': current_user['email'],
+            'type': 'reactivation'
+        }
+    )
+    
+    session = await stripe_checkout.create_checkout_session(checkout_request)
+    
+    return {
+        'checkout_url': session.url,
+        'session_id': session.session_id
+    }
+
 @api_router.get("/trades")
 async def get_trades(
     politician: Optional[str] = Query(None),
