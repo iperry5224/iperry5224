@@ -22,41 +22,32 @@ const Dashboard = () => {
   const [showTradeModal, setShowTradeModal] = useState(false);
   const [selectedTrade, setSelectedTrade] = useState(null);
 
-  // Comprehensive list of all U.S. politicians with state affiliations
-  const allUSPoliticians = [
-    'Nancy Pelosi - CA', 'Kevin McCarthy - CA', 'Hakeem Jeffries - NY', 'Steve Scalise - LA',
-    'Jim Jordan - OH', 'Katherine Clark - MA', 'Pete Aguilar - CA', 'Tom Emmer - MN',
-    'Josh Gottheimer - NJ', 'Dan Crenshaw - TX', 'Tommy Tuberville - AL', 'Mark Green - TN',
-    'Marjorie Taylor Greene - GA', 'Brian Higgins - NY', 'Gary Peters - MI', 'Rick Scott - FL',
-    'Mitch McConnell - KY', 'Chuck Schumer - NY', 'John Thune - SD', 'Dick Durbin - IL',
-    'Lindsey Graham - SC', 'Ron Wyden - OR', 'Patty Murray - WA', 'Susan Collins - ME',
-    'Mitt Romney - UT', 'Kyrsten Sinema - AZ', 'Joe Manchin - WV', 'Bernie Sanders - VT',
-    'Elizabeth Warren - MA', 'Ted Cruz - TX', 'Marco Rubio - FL', 'Tim Scott - SC',
-    'Cory Booker - NJ', 'Amy Klobuchar - MN', 'Raphael Warnock - GA', 'Jon Ossoff - GA',
-    'Mark Kelly - AZ', 'John Fetterman - PA', 'Katie Porter - CA', 'Alexandria Ocasio-Cortez - NY',
-    'Ilhan Omar - MN', 'Rashida Tlaib - MI', 'Ayanna Pressley - MA', 'Adam Schiff - CA',
-    'Jamie Raskin - MD', 'Ro Khanna - CA', 'Matt Gaetz - FL', 'Lauren Boebert - CO',
-    'Paul Ryan - WI', 'Liz Cheney - WY', 'Elise Stefanik - NY', 'Kevin Hern - OK',
-    'Mike Johnson - LA', 'Chip Roy - TX', 'Byron Donalds - FL', 'Jim Banks - IN',
-    'Virginia Foxx - NC', 'French Hill - AR', 'Andy Barr - KY', 'Blaine Luetkemeyer - MO',
-    'Patrick McHenry - NC', 'Bill Huizenga - MI', 'Ann Wagner - MO', 'Frank Lucas - OK',
-    'Glenn Thompson - PA', 'David Scott - GA', 'Sanford Bishop - GA', 'Jim Costa - CA',
-    'Alma Adams - NC', 'Terri Sewell - AL', 'Sean Casten - IL', 'Brad Sherman - CA',
-    'Maxine Waters - CA', 'Ed Perlmutter - CO', 'Bill Foster - IL', 'Josh Harder - CA',
-    'Debbie Wasserman Schultz - FL', 'Kathy Castor - FL', 'Stephanie Murphy - FL', 'Val Demings - FL',
-    'Darren Soto - FL', 'Ted Deutch - FL', 'Lois Frankel - FL', 'Frederica Wilson - FL',
-    'Alcee Hastings - FL', 'Sheila Jackson Lee - TX', 'Al Green - TX', 'Lizzie Fletcher - TX',
-    'Colin Allred - TX', 'Marc Veasey - TX', 'Eddie Bernice Johnson - TX', 'Michael McCaul - TX',
-    'John Carter - TX', 'Roger Williams - TX', 'Pete Sessions - TX', 'Kenny Marchant - TX',
-    'Ron Wright - TX', 'Kay Granger - TX', 'Mac Thornberry - TX', 'Randy Weber - TX',
-    'Brian Babin - TX', 'Louie Gohmert - TX', 'John Ratcliffe - TX', 'Van Taylor - TX',
-    'Josh Hawley - MO', 'Tom Cotton - AR', 'John Kennedy - LA', 'Mike Braun - IN',
-    'Todd Young - IN', 'Marsha Blackburn - TN', 'Bill Hagerty - TN', 'John Cornyn - TX',
-    'Rand Paul - KY', 'Roy Blunt - MO', 'Richard Shelby - AL', 'Mike Crapo - ID',
-    'Jim Risch - ID', 'Steve Daines - MT', 'John Barrasso - WY', 'Cynthia Lummis - WY',
-    'Jerry Moran - KS', 'Roger Marshall - KS', 'John Hoeven - ND', 'Kevin Cramer - ND',
-    'Chuck Grassley - IA', 'Joni Ernst - IA', 'Deb Fischer - NE', 'Ben Sasse - NE',
-  ].sort();
+  // Generate dynamic politician list from actual trade data
+  const getPoliticianOptions = () => {
+    // Get unique politicians from allPoliticians API data
+    const politicianSet = new Set();
+    
+    allPoliticians.forEach(p => {
+      if (p.name) {
+        // Extract state from party field (e.g., "Democrat Representatives NC14" -> "NC")
+        const partyParts = (p.party || '').split(' ');
+        let state = '';
+        if (partyParts.length > 2) {
+          const lastPart = partyParts[partyParts.length - 1];
+          // Check if it's a state abbreviation (2 letters or with district number)
+          if (lastPart && lastPart.match(/^[A-Z]{2}\d*$/)) {
+            state = lastPart.substring(0, 2);
+          }
+        }
+        const displayName = state ? `${p.name} - ${state}` : p.name;
+        politicianSet.add(displayName);
+      }
+    });
+    
+    return Array.from(politicianSet).sort();
+  };
+
+  const politicianOptions = getPoliticianOptions();
 
   useEffect(() => {
     window.scrollTo(0, 0);
