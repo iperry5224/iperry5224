@@ -233,6 +233,187 @@ class CongressionalTradingAPITester:
             else:
                 print(f"⚠️  Admin login response missing token or user data")
 
+    def test_new_authentication_features(self):
+        """Test new authentication features: email verification, password reset, subscription cancel"""
+        print("\n=== TESTING NEW AUTHENTICATION FEATURES ===")
+        
+        # Store tokens for testing
+        verification_token = None
+        reset_token = None
+        new_user_token = None
+        
+        # 1. Test user registration with email verification
+        import time
+        unique_email = f"newtest{int(time.time())}@example.com"
+        register_data = {
+            "email": unique_email,
+            "password": "password123",
+            "name": "New Test User"
+        }
+        
+        success, data = self.run_test("Register with Email Verification", "POST", "api/auth/register", 200, data=register_data)
+        
+        if success and isinstance(data, dict):
+            user = data.get('user', {})
+            if user.get('email_verified') == False and 'verification_token' in data:
+                print(f"✅ Registration successful with email verification required")
+                print(f"   Email verified: {user.get('email_verified')}")
+                print(f"   Verification token provided: {'verification_token' in data}")
+                verification_token = data.get('verification_token')
+                new_user_token = data.get('token')
+            else:
+                print(f"⚠️  Registration response missing verification requirements")
+                print(f"   Email verified: {user.get('email_verified')}")
+                print(f"   Has verification token: {'verification_token' in data}")
+        
+        # 2. Test email verification
+        if verification_token:
+            success, data = self.run_test("Verify Email", "POST", f"api/auth/verify-email?token={verification_token}", 200)
+            
+            if success and isinstance(data, dict):
+                if data.get('message') == 'Email verified successfully':
+                    print(f"✅ Email verification successful")
+                else:
+                    print(f"⚠️  Unexpected verification response: {data}")
+        else:
+            print("⚠️  No verification token available for testing")
+        
+        # 3. Test forgot password
+        forgot_password_data = {
+            "email": "test@example.com"
+        }
+        
+        success, data = self.run_test("Forgot Password", "POST", "api/auth/forgot-password", 200, data=forgot_password_data)
+        
+        if success and isinstance(data, dict):
+            if 'reset_token' in data:
+                print(f"✅ Password reset request successful (mock mode)")
+                print(f"   Reset token provided: {'reset_token' in data}")
+                reset_token = data.get('reset_token')
+            else:
+                print(f"✅ Password reset request successful")
+                print(f"   Message: {data.get('message', 'No message')}")
+        
+        # 4. Test password reset
+        if reset_token:
+            reset_password_data = {
+                "token": reset_token,
+                "new_password": "newpassword123"
+            }
+            
+            success, data = self.run_test("Reset Password", "POST", "api/auth/reset-password", 200, data=reset_password_data)
+            
+            if success and isinstance(data, dict):
+                if data.get('message') == 'Password reset successfully':
+                    print(f"✅ Password reset successful")
+                else:
+                    print(f"⚠️  Unexpected reset response: {data}")
+        else:
+            print("⚠️  No reset token available for testing")
+        
+        # 5. Test resend verification email (requires authenticated user)
+        if new_user_token:
+            auth_headers = {'Authorization': f'Bearer {new_user_token}'}
+            success, data = self.run_test("Resend Verification Email", "POST", "api/auth/resend-verification", 200, headers=auth_headers)
+            
+            if success and isinstance(data, dict):
+                if 'verification_token' in data:
+                    print(f"✅ Resend verification successful (mock mode)")
+                    print(f"   New verification token provided: {'verification_token' in data}")
+                else:
+                    print(f"✅ Resend verification successful")
+                    print(f"   Message: {data.get('message', 'No message')}")
+        else:
+            print("⚠️  No user token available for resend verification testing")
+
+    def test_subscription_cancel(self):
+        """Test subscription cancellation"""
+        print("\n=== TESTING SUBSCRIPTION CANCELLATION ===")
+        
+        # First, create a user with active subscription for testing
+        # We'll use the admin token since admin has active subscription
+        if self.admin_token:
+            auth_headers = {'Authorization': f'Bearer {self.admin_token}'}
+            
+            # Test subscription cancel (should fail for admin)
+            success, data = self.run_test("Cancel Subscription (Admin - Should Fail)", "POST", "api/subscription/cancel", 400, headers=auth_headers)
+            
+            if success and isinstance(data, dict):
+                if 'Admin accounts cannot be cancelled' in data.get('detail', ''):
+                    print(f"✅ Admin subscription cancel correctly rejected")
+                else:
+                    print(f"⚠️  Unexpected admin cancel response: {data}")
+        
+        # Test cancel without authentication
+        success, data = self.run_test("Cancel Subscription (No Auth)", "POST", "api/subscription/cancel", 401)
+        
+        if success:
+            print(f"✅ Subscription cancel correctly requires authentication")
+
+    def test_authentication_flow(self):
+        """Test complete authentication flow: register → verify → forgot → reset"""
+        print("\n=== TESTING COMPLETE AUTHENTICATION FLOW ===")
+        
+        import time
+        flow_email = f"flowtest{int(time.time())}@example.com"
+        
+        # Step 1: Register
+        register_data = {
+            "email": flow_email,
+            "password": "originalpass123",
+            "name": "Flow Test User"
+        }
+        
+        success, data = self.run_test("Flow Step 1: Register", "POST", "api/auth/register", 200, data=register_data)
+        
+        verification_token = None
+        if success and isinstance(data, dict):
+            verification_token = data.get('verification_token')
+            print(f"   Registration complete, verification token: {verification_token is not None}")
+        
+        # Step 2: Verify email
+        if verification_token:
+            success, data = self.run_test("Flow Step 2: Verify Email", "POST", f"api/auth/verify-email?token={verification_token}", 200)
+            
+            if success:
+                print(f"   Email verification complete")
+        
+        # Step 3: Forgot password
+        forgot_data = {"email": flow_email}
+        success, data = self.run_test("Flow Step 3: Forgot Password", "POST", "api/auth/forgot-password", 200, data=forgot_data)
+        
+        reset_token = None
+        if success and isinstance(data, dict):
+            reset_token = data.get('reset_token')
+            print(f"   Password reset request complete, reset token: {reset_token is not None}")
+        
+        # Step 4: Reset password
+        if reset_token:
+            reset_data = {
+                "token": reset_token,
+                "new_password": "newflowpass123"
+            }
+            success, data = self.run_test("Flow Step 4: Reset Password", "POST", "api/auth/reset-password", 200, data=reset_data)
+            
+            if success:
+                print(f"   Password reset complete")
+        
+        # Step 5: Login with new password
+        login_data = {
+            "email": flow_email,
+            "password": "newflowpass123"
+        }
+        success, data = self.run_test("Flow Step 5: Login with New Password", "POST", "api/auth/login", 200, data=login_data)
+        
+        if success and isinstance(data, dict):
+            if 'token' in data:
+                print(f"✅ Complete authentication flow successful")
+                print(f"   User can login with new password")
+            else:
+                print(f"⚠️  Login successful but no token returned")
+        
+        print(f"✅ Authentication flow testing complete")
+
     def test_authenticated_endpoints(self):
         """Test endpoints that require authentication"""
         print("\n=== TESTING AUTHENTICATED ENDPOINTS ===")
