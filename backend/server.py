@@ -545,66 +545,75 @@ async def get_statistics():
 
 @api_router.post("/refresh-trades")
 async def refresh_trades():
-    """Force refresh trades from FMP API"""
+    """Force refresh trades from QuiverQuant API"""
     try:
         trades_data = await fetch_congressional_trades()
         
         if not trades_data:
-            return {"message": "No trades data received from FMP API", "new_trades": 0}
+            return {"message": "No trades data received from QuiverQuant API", "new_trades": 0}
         
         new_trades_count = 0
-        for trade_data in trades_data[:200]:
-            politician_name = (
-                trade_data.get('firstName', '') + ' ' + trade_data.get('lastName', '')
-            ).strip() or trade_data.get('representative', '') or trade_data.get('senator', '')
-            
-            party = trade_data.get('party', '')
-            state = trade_data.get('state', trade_data.get('district', ''))
-            chamber = 'Senate' if 'senator' in str(trade_data).lower() or 'senate' in str(trade_data.get('type', '')).lower() else 'House'
-            party_full = f"{party} {chamber} {state}".strip()
-            
-            ticker = trade_data.get('symbol', trade_data.get('ticker', '')).upper()
-            if not ticker or not politician_name:
+        for trade_data in trades_data[:500]:
+            politician_name = trade_data.get('Representative', trade_data.get('Name', ''))
+            if not politician_name:
                 continue
             
-            company_name = trade_data.get('assetDescription', trade_data.get('asset', trade_data.get('companyName', '')))
-            transaction_date = trade_data.get('transactionDate', trade_data.get('dateRecieved', ''))
-            filing_date = trade_data.get('disclosureDate', trade_data.get('dateRecieved', transaction_date))
+            party = trade_data.get('Party', '')
+            party_full = 'Democrat' if party == 'D' else 'Republican' if party == 'R' else party
+            chamber = trade_data.get('House', trade_data.get('Chamber', 'Representatives'))
+            district = trade_data.get('District', '').strip()
+            party_display = f"{party_full} {chamber}"
+            if district:
+                party_display += f" {district}"
             
-            trans_type = trade_data.get('type', trade_data.get('transactionType', '')).lower()
+            ticker = trade_data.get('Ticker', '').upper()
+            if not ticker or ticker in ['N/A', '']:
+                continue
+            
+            ticker_type = trade_data.get('TickerType', 'ST')
+            if ticker_type not in ['ST', None, '']:
+                continue
+            
+            company_name = trade_data.get('Description', trade_data.get('Company', '')) or ''
+            transaction_date = trade_data.get('TransactionDate', trade_data.get('Traded', ''))
+            filing_date = trade_data.get('ReportDate', trade_data.get('Filed', transaction_date))
+            
+            trans_type = str(trade_data.get('Transaction', '')).lower()
             if 'purchase' in trans_type or 'buy' in trans_type:
                 transaction_type = 'buy'
             elif 'sale' in trans_type or 'sell' in trans_type:
                 transaction_type = 'sell'
-            elif 'exchange' in trans_type:
-                transaction_type = 'exchange'
             else:
-                transaction_type = trans_type.split()[0] if trans_type else 'unknown'
+                transaction_type = trans_type if trans_type else 'unknown'
             
-            amount = trade_data.get('amount', trade_data.get('amountRange', ''))
-            if isinstance(amount, (int, float)):
-                if amount >= 1000000:
-                    amount = f"${amount/1000000:.1f}M+"
-                elif amount >= 1000:
-                    amount = f"${amount/1000:.0f}K+"
-                else:
-                    amount = f"${amount}"
-            
-            owner = trade_data.get('owner', 'Self')
+            amount = trade_data.get('Range', '')
+            if not amount:
+                trade_size = trade_data.get('Trade_Size_USD', trade_data.get('Amount', ''))
+                if trade_size:
+                    try:
+                        size_float = float(trade_size)
+                        if size_float >= 50000:
+                            amount = f"$50,001 - $100,000"
+                        elif size_float >= 15000:
+                            amount = f"$15,001 - $50,000"
+                        else:
+                            amount = f"$1,001 - $15,000"
+                    except:
+                        amount = str(trade_size)
             
             trade_doc = {
                 'politician_name': politician_name,
-                'politician_party': party_full,
+                'politician_party': party_display,
                 'ticker': ticker,
                 'company_name': company_name,
                 'transaction_date': transaction_date,
                 'filing_date': filing_date,
                 'transaction_type': transaction_type,
                 'amount': amount,
-                'owner': owner,
+                'owner': 'Self',
                 'price': 0.0,
                 'synced_at': datetime.now(timezone.utc).isoformat(),
-                'source': 'fmp'
+                'source': 'quiverquant'
             }
             
             existing = await db.trades.find_one({
@@ -619,7 +628,7 @@ async def refresh_trades():
                 new_trades_count += 1
         
         return {
-            "message": "Trades refreshed successfully from FMP API",
+            "message": "Trades refreshed successfully from QuiverQuant API",
             "new_trades": new_trades_count,
             "total_processed": len(trades_data)
         }
