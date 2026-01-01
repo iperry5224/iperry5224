@@ -468,24 +468,15 @@ const Dashboard = () => {
                           </div>
                         </div>
                         <div className="text-right">
-                          <div className="flex items-center gap-2 justify-end">
-                            <Link
-                              to={`/stock/${trade.ticker}`}
-                              className="font-mono font-bold text-blue-900 hover:text-blue-700 underline decoration-2"
-                              data-testid={`trade-ticker-link-${index}`}
-                            >
-                              {trade.ticker}
-                            </Link>
-                            <a
-                              href={`https://finance.yahoo.com/quote/${trade.ticker}`}
-                              target="_blank"
-                              rel="noopener noreferrer"
-                              className="text-slate-400 hover:text-blue-900 transition-colors"
-                              title="View on Yahoo Finance"
-                            >
-                              <ExternalLink className="w-4 h-4" />
-                            </a>
-                          </div>
+                          <a
+                            href={`https://finance.yahoo.com/quote/${trade.ticker}`}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            className="font-mono font-bold text-blue-900 hover:text-blue-700 underline decoration-2 transition-colors"
+                            data-testid={`trade-ticker-link-${index}`}
+                          >
+                            {trade.ticker}
+                          </a>
                           <p className="text-sm text-slate-500">{trade.company_name}</p>
                         </div>
                       </div>
