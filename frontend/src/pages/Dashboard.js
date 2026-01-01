@@ -132,19 +132,50 @@ const Dashboard = () => {
     }
   };
 
-  const handleFilter = async () => {
+  const handleFilterChange = async (filterType, value) => {
     try {
       const filters = {};
-      if (filterTicker) filters.ticker = filterTicker;
-      if (filterPolitician) filters.politician = filterPolitician;
-      if (filterType) filters.transaction_type = filterType;
-      if (filterParty) filters.party = filterParty;
+      
+      // Update the appropriate filter state
+      if (filterType === 'ticker') {
+        setFilterTicker(value);
+        if (value) filters.ticker = value;
+      } else if (filterTicker) {
+        filters.ticker = filterTicker;
+      }
+      
+      if (filterType === 'politician') {
+        setFilterPolitician(value);
+        // Extract just the name without state for API call
+        const politicianName = value.split(' - ')[0];
+        if (politicianName) filters.politician = politicianName;
+      } else if (filterPolitician) {
+        const politicianName = filterPolitician.split(' - ')[0];
+        if (politicianName) filters.politician = politicianName;
+      }
+      
+      if (filterType === 'party') {
+        setFilterParty(value);
+        if (value) filters.party = value;
+      } else if (filterParty) {
+        filters.party = filterParty;
+      }
+      
+      if (filterType === 'type') {
+        setFilterType(value);
+        if (value) filters.transaction_type = value;
+      } else if (filterType) {
+        filters.transaction_type = filterType;
+      }
 
       const tradesData = await tradesAPI.getTrades(filters);
       setTrades(tradesData.trades);
-      toast.success('Filters applied');
+      
+      if (value) {
+        toast.success('Filter applied');
+      }
     } catch (error) {
-      toast.error('Failed to apply filters');
+      toast.error('Failed to apply filter');
     }
   };
 
@@ -154,6 +185,7 @@ const Dashboard = () => {
     setFilterType('');
     setFilterParty('');
     fetchDashboardData();
+    toast.success('Filters cleared');
   };
 
   const handleNewsSearch = () => {
