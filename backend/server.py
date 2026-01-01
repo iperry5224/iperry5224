@@ -1,7 +1,8 @@
-from fastapi import FastAPI, APIRouter, HTTPException, Query
+from fastapi import FastAPI, APIRouter, HTTPException, Query, Request, Depends
 from fastapi.middleware.cors import CORSMiddleware
+from fastapi.security import HTTPBearer, HTTPAuthorizationCredentials
 from motor.motor_asyncio import AsyncIOMotorClient
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, Field, EmailStr
 from typing import List, Optional, Dict, Any
 from datetime import datetime, timezone, timedelta
 from dotenv import load_dotenv
@@ -11,6 +12,9 @@ import logging
 import aiohttp
 import asyncio
 from contextlib import asynccontextmanager
+import bcrypt
+import jwt
+from bson import ObjectId
 
 ROOT_DIR = Path(__file__).parent
 load_dotenv(ROOT_DIR / '.env')
@@ -24,9 +28,38 @@ finnhub_key = os.environ.get('FINNHUB_API_KEY', '')
 alpha_vantage_key = os.environ.get('ALPHA_VANTAGE_API_KEY', '')
 fmp_api_key = os.environ.get('FMP_API_KEY', '')
 quiver_api_key = os.environ.get('QUIVER_API_KEY', '')
+jwt_secret = os.environ.get('JWT_SECRET', 'option23_secret_key_2026')
+stripe_api_key = os.environ.get('STRIPE_API_KEY', '')
+
+# Admin backdoor credentials
+ADMIN_USER_ID = 'celebration23'
+ADMIN_PASSWORD = 'k33pwinning2026'
+
+# Subscription price
+SUBSCRIPTION_PRICE = 8.99
+
+# Security
+security = HTTPBearer(auto_error=False)
 
 client = None
 db = None
+
+# Auth Models
+class UserRegister(BaseModel):
+    email: EmailStr
+    password: str
+    name: str = ""
+
+class UserLogin(BaseModel):
+    email: str
+    password: str
+
+class UserResponse(BaseModel):
+    id: str
+    email: str
+    name: str
+    subscription_status: str
+    is_admin: bool = False
 
 class Trade(BaseModel):
     politician_name: str
