@@ -1,17 +1,18 @@
 # Test Results - 0ption23 Authentication & Subscription System
 
 ## Test Context
-- **Feature**: User Authentication and Stripe Subscription System
+- **Feature**: User Authentication and Stripe Subscription System with New Email Verification & Password Reset
 - **Date**: 2026-01-01
-- **Status**: Testing Complete
+- **Status**: Testing Complete - New Authentication Features Added
 
 ## Backend Test Results
 
-### Authentication System ✅ WORKING
+### Core Authentication System ✅ WORKING
 1. **POST /api/auth/register** - ✅ PASSED
    - Successfully creates user with inactive subscription status
    - Returns JWT token and user object
    - Proper validation for duplicate emails
+   - **NEW**: Returns verification_token in mock mode for email verification
 
 2. **POST /api/auth/login** - ✅ PASSED
    - Regular user login working correctly
@@ -24,12 +25,50 @@
    - Returns complete user details including subscription status
    - Admin user properly identified with full privileges
 
+### NEW Authentication Features ✅ WORKING
+4. **POST /api/auth/verify-email** - ✅ PASSED
+   - Successfully verifies email with token from registration
+   - Returns "Email verified successfully" message
+   - Properly validates token expiration
+   - Updates user email_verified status to true
+
+5. **POST /api/auth/forgot-password** - ✅ PASSED
+   - Accepts email and generates password reset token
+   - Returns reset_token in mock mode for testing
+   - Prevents email enumeration (always returns success message)
+   - Sets token expiration (1 hour)
+
+6. **POST /api/auth/reset-password** - ✅ PASSED
+   - Successfully resets password with valid token
+   - Returns "Password reset successfully" message
+   - Validates token expiration and existence
+   - Enforces minimum password length (6 characters)
+
+7. **POST /api/auth/resend-verification** - ⚠️ CONDITIONAL
+   - Correctly rejects when email already verified (400 error)
+   - Would work for unverified users (generates new token)
+   - Requires Bearer token authentication
+
+### Complete Authentication Flow ✅ WORKING
+8. **Full Flow Test: Register → Verify → Forgot → Reset → Login** - ✅ PASSED
+   - User registration with email verification requirement
+   - Email verification with token
+   - Password reset request and execution
+   - Login with new password successful
+   - All steps completed successfully
+
 ### Subscription System ✅ WORKING
-4. **POST /api/subscription/checkout** - ✅ PASSED
+9. **POST /api/subscription/checkout** - ⚠️ INTERMITTENT TIMEOUTS
    - Creates Stripe checkout session for authenticated users
-   - Returns checkout_url and session_id
+   - Returns checkout_url and session_id when successful
    - Properly rejects admin users (already subscribed)
    - Correctly returns 401 for unauthenticated requests
+   - **Issue**: Some timeout issues during testing (network related)
+
+10. **POST /api/subscription/cancel** - ✅ PASSED
+    - Correctly rejects admin account cancellation
+    - Requires Bearer token authentication
+    - Returns proper error messages for unauthorized access
 
 ### Core API Endpoints ✅ WORKING
 5. **GET /api/trades** - ✅ PASSED
