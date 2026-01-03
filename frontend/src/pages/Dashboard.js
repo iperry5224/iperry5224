@@ -1012,34 +1012,27 @@ const Dashboard = () => {
 
             {/* Feedback Section */}
             <div className="bg-white border-2 border-blue-200 shadow-[0_0_15px_rgba(37,99,235,0.15)] mt-6" data-testid="feedback-section">
-              <div className="border-b border-blue-100 p-6">
+              <div className="border-b border-blue-100 p-3">
                 <div className="flex items-center gap-2">
-                  <MessageSquare className="w-5 h-5 text-blue-900" />
-                  <h2 className="text-2xl font-black font-primary uppercase tracking-tight text-blue-900">Feedback</h2>
+                  <MessageSquare className="w-4 h-4 text-blue-900" />
+                  <h2 className="text-lg font-black font-primary uppercase tracking-tight text-blue-900">Feedback</h2>
                 </div>
-                <p className="text-sm font-mono text-slate-500 mt-1">Help us improve the platform</p>
               </div>
               
-              <form onSubmit={handleFeedbackSubmit} className="p-6">
-                <div className="space-y-4">
-                  <div>
-                    <label className="block text-sm font-bold text-slate-700 mb-2">
-                      How can we make 0ption23 better?
-                    </label>
-                    <textarea
-                      value={feedbackText}
-                      onChange={(e) => setFeedbackText(e.target.value)}
-                      placeholder="Share your ideas, suggestions, or report issues..."
-                      className="w-full p-4 border border-slate-200 focus:border-blue-500 focus:ring-1 focus:ring-blue-500 outline-none resize-none text-sm"
-                      rows={4}
-                      data-testid="feedback-textarea"
-                    />
-                  </div>
-                  
+              <form onSubmit={handleFeedbackSubmit} className="p-3">
+                <div className="space-y-2">
+                  <textarea
+                    value={feedbackText}
+                    onChange={(e) => setFeedbackText(e.target.value)}
+                    placeholder="Share your ideas, suggestions, or report issues..."
+                    className="w-full p-2 border border-slate-200 focus:border-blue-500 focus:ring-1 focus:ring-blue-500 outline-none resize-none text-sm"
+                    rows={2}
+                    data-testid="feedback-textarea"
+                  />
                   <button
                     type="submit"
                     disabled={feedbackSubmitting || !feedbackText.trim()}
-                    className="w-full bg-blue-900 hover:bg-blue-800 disabled:bg-slate-300 disabled:cursor-not-allowed text-white font-bold py-3 px-6 transition-colors flex items-center justify-center gap-2"
+                    className="w-full bg-blue-900 hover:bg-blue-800 disabled:bg-slate-300 disabled:cursor-not-allowed text-white font-bold py-2 px-4 text-sm transition-colors flex items-center justify-center gap-2"
                     data-testid="feedback-submit"
                   >
                     {feedbackSubmitting ? (
@@ -1049,7 +1042,7 @@ const Dashboard = () => {
                       </>
                     ) : (
                       <>
-                        <Send className="w-4 h-4" />
+                        <Send className="w-3 h-3" />
                         Send Feedback
                       </>
                     )}
