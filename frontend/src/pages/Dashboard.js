@@ -5,6 +5,7 @@ import { TrendingUp, TrendingDown, Activity, Users, DollarSign, ArrowUpRight, Se
 import { toast } from 'sonner';
 import { motion } from 'framer-motion';
 import { PieChart as RechartsPie, Pie, Cell, ResponsiveContainer, BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, Legend, LineChart as RechartsLine, Line } from 'recharts';
+import ColleaguesChat from '../components/ColleaguesChat';
 
 const Dashboard = () => {
   const [statistics, setStatistics] = useState(null);
