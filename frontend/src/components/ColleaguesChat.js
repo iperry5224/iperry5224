@@ -81,6 +81,7 @@ const ColleaguesChat = () => {
       
       websocket.onopen = () => {
         console.log('WebSocket connected');
+        wsRef.current = websocket;
         setWs(websocket);
       };
 
@@ -137,6 +138,7 @@ const ColleaguesChat = () => {
 
       websocket.onclose = () => {
         console.log('WebSocket disconnected');
+        wsRef.current = null;
         setWs(null);
         // Reconnect after 5 seconds
         setTimeout(connectWs, 5000);
@@ -150,7 +152,9 @@ const ColleaguesChat = () => {
     connectWs();
 
     return () => {
-      if (ws) ws.close();
+      if (wsRef.current) {
+        wsRef.current.close();
+      }
     };
   }, [token, WS_URL, selectedColleague, fetchColleagues]);
 
