@@ -220,7 +220,7 @@ async def cleanup_old_messages():
     """Delete messages older than 30 days"""
     while True:
         try:
-            if db:
+            if db is not None:
                 cutoff_date = datetime.now(timezone.utc) - timedelta(days=30)
                 result = await db.messages.delete_many({"created_at": {"$lt": cutoff_date.isoformat()}})
                 if result.deleted_count > 0:
