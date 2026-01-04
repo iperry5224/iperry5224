@@ -118,6 +118,79 @@ class AlertCreate(BaseModel):
     transaction_type: Optional[str] = None
     min_amount: Optional[str] = None
 
+# Colleagues & Chat Models
+class ColleagueRequest(BaseModel):
+    to_username: str
+
+class ColleagueResponse(BaseModel):
+    request_id: str
+    action: str  # 'accept' or 'decline'
+
+class MessageCreate(BaseModel):
+    to_user_id: str
+    content: str
+
+class VisibilityUpdate(BaseModel):
+    is_invisible: bool
+
+# WebSocket Connection Manager for real-time chat
+class ConnectionManager:
+    def __init__(self):
+        self.active_connections: Dict[str, WebSocket] = {}
+        self.user_status: Dict[str, Dict] = {}  # {user_id: {online: bool, last_seen: datetime, invisible: bool}}
+    
+    async def connect(self, websocket: WebSocket, user_id: str):
+        await websocket.accept()
+        self.active_connections[user_id] = websocket
+        self.user_status[user_id] = {
+            "online": True,
+            "last_seen": datetime.now(timezone.utc).isoformat(),
+            "invisible": False
+        }
+        # Broadcast online status to colleagues
+        await self.broadcast_status(user_id, True)
+    
+    def disconnect(self, user_id: str):
+        if user_id in self.active_connections:
+            del self.active_connections[user_id]
+        if user_id in self.user_status:
+            self.user_status[user_id]["online"] = False
+            self.user_status[user_id]["last_seen"] = datetime.now(timezone.utc).isoformat()
+    
+    async def send_personal_message(self, message: dict, user_id: str):
+        if user_id in self.active_connections:
+            try:
+                await self.active_connections[user_id].send_json(message)
+            except:
+                pass
+    
+    async def broadcast_status(self, user_id: str, online: bool):
+        # Get user's colleagues and notify them
+        if db:
+            colleagues = await db.colleagues.find({
+                "$or": [{"user_id": user_id}, {"colleague_id": user_id}]
+            }).to_list(1000)
+            
+            for col in colleagues:
+                colleague_id = col["colleague_id"] if col["user_id"] == user_id else col["user_id"]
+                if colleague_id in self.active_connections:
+                    # Check if user is invisible
+                    is_invisible = self.user_status.get(user_id, {}).get("invisible", False)
+                    await self.send_personal_message({
+                        "type": "status_update",
+                        "user_id": user_id,
+                        "online": False if is_invisible else online
+                    }, colleague_id)
+    
+    def get_user_status(self, user_id: str) -> Dict:
+        return self.user_status.get(user_id, {"online": False, "last_seen": None, "invisible": False})
+    
+    def set_invisible(self, user_id: str, invisible: bool):
+        if user_id in self.user_status:
+            self.user_status[user_id]["invisible"] = invisible
+
+manager = ConnectionManager()
+
 @asynccontextmanager
 async def lifespan(app: FastAPI):
     global client, db
@@ -126,14 +199,35 @@ async def lifespan(app: FastAPI):
     try:
         await client.admin.command('ping')
         logger.info("Connected to MongoDB successfully")
+        
+        # Create indexes for chat collections
+        await db.colleague_requests.create_index([("from_user_id", 1), ("to_user_id", 1)])
+        await db.colleagues.create_index([("user_id", 1), ("colleague_id", 1)])
+        await db.messages.create_index([("from_user_id", 1), ("to_user_id", 1)])
+        await db.messages.create_index("created_at")
+        
     except Exception as e:
         logger.error(f"Failed to connect to MongoDB: {e}")
     
     asyncio.create_task(sync_congressional_trades())
+    asyncio.create_task(cleanup_old_messages())
     
     yield
     
     client.close()
+
+async def cleanup_old_messages():
+    """Delete messages older than 30 days"""
+    while True:
+        try:
+            if db:
+                cutoff_date = datetime.now(timezone.utc) - timedelta(days=30)
+                result = await db.messages.delete_many({"created_at": {"$lt": cutoff_date.isoformat()}})
+                if result.deleted_count > 0:
+                    logger.info(f"Cleaned up {result.deleted_count} old messages")
+        except Exception as e:
+            logger.error(f"Error cleaning up old messages: {e}")
+        await asyncio.sleep(86400)  # Run once per day
 
 app = FastAPI(
     title="0ption23 API",
