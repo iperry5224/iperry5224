@@ -21,6 +21,7 @@ const ColleaguesChat = () => {
   const [sendingMessage, setSendingMessage] = useState(false);
   const messagesEndRef = useRef(null);
   const typingTimeoutRef = useRef(null);
+  const wsRef = useRef(null);
   const [isTyping, setIsTyping] = useState(false);
 
   const API_URL = process.env.REACT_APP_BACKEND_URL;
