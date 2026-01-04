@@ -1373,7 +1373,446 @@ async def delete_feedback(submitted_at: str):
         logger.error(f"Error deleting feedback: {e}")
         raise HTTPException(status_code=500, detail="Failed to delete feedback")
 
+# ==================== COLLEAGUES & CHAT ENDPOINTS ====================
+
+@api_router.get("/users/search")
+async def search_users(username: str = Query(..., min_length=1), current_user: Dict = Depends(get_current_user)):
+    """Search users by username (only visible users)"""
+    if not current_user:
+        raise HTTPException(status_code=401, detail="Authentication required")
+    
+    try:
+        # Search for users by name (case-insensitive), excluding invisible users and current user
+        users = await db.users.find({
+            "name": {"$regex": username, "$options": "i"},
+            "id": {"$ne": current_user["id"]},
+            "$or": [
+                {"is_invisible": {"$exists": False}},
+                {"is_invisible": False}
+            ]
+        }, {"_id": 0, "id": 1, "name": 1}).limit(20).to_list(20)
+        
+        # Add connection status for each user
+        for user in users:
+            # Check if already colleagues
+            existing = await db.colleagues.find_one({
+                "$or": [
+                    {"user_id": current_user["id"], "colleague_id": user["id"]},
+                    {"user_id": user["id"], "colleague_id": current_user["id"]}
+                ]
+            })
+            user["is_colleague"] = existing is not None
+            
+            # Check if request pending
+            pending = await db.colleague_requests.find_one({
+                "$or": [
+                    {"from_user_id": current_user["id"], "to_user_id": user["id"], "status": "pending"},
+                    {"from_user_id": user["id"], "to_user_id": current_user["id"], "status": "pending"}
+                ]
+            })
+            user["request_pending"] = pending is not None
+            user["request_sent_by_me"] = pending["from_user_id"] == current_user["id"] if pending else False
+        
+        return {"users": users}
+    except Exception as e:
+        logger.error(f"Error searching users: {e}")
+        raise HTTPException(status_code=500, detail="Failed to search users")
+
+@api_router.post("/colleagues/request")
+async def send_colleague_request(request: ColleagueRequest, current_user: Dict = Depends(get_current_user)):
+    """Send a colleague request to another user"""
+    if not current_user:
+        raise HTTPException(status_code=401, detail="Authentication required")
+    
+    try:
+        # Find the target user by username
+        target_user = await db.users.find_one({"name": request.to_username}, {"_id": 0, "id": 1, "name": 1})
+        if not target_user:
+            raise HTTPException(status_code=404, detail="User not found")
+        
+        if target_user["id"] == current_user["id"]:
+            raise HTTPException(status_code=400, detail="Cannot send request to yourself")
+        
+        # Check if already colleagues
+        existing = await db.colleagues.find_one({
+            "$or": [
+                {"user_id": current_user["id"], "colleague_id": target_user["id"]},
+                {"user_id": target_user["id"], "colleague_id": current_user["id"]}
+            ]
+        })
+        if existing:
+            raise HTTPException(status_code=400, detail="Already colleagues")
+        
+        # Check if request already pending
+        pending = await db.colleague_requests.find_one({
+            "from_user_id": current_user["id"],
+            "to_user_id": target_user["id"],
+            "status": "pending"
+        })
+        if pending:
+            raise HTTPException(status_code=400, detail="Request already pending")
+        
+        # Create the request
+        request_doc = {
+            "id": str(secrets.token_hex(8)),
+            "from_user_id": current_user["id"],
+            "from_username": current_user.get("name", current_user["email"]),
+            "to_user_id": target_user["id"],
+            "to_username": target_user["name"],
+            "status": "pending",
+            "created_at": datetime.now(timezone.utc).isoformat()
+        }
+        await db.colleague_requests.insert_one(request_doc)
+        
+        # Send real-time notification if user is online
+        await manager.send_personal_message({
+            "type": "colleague_request",
+            "request": {
+                "id": request_doc["id"],
+                "from_user_id": current_user["id"],
+                "from_username": current_user.get("name", current_user["email"]),
+                "created_at": request_doc["created_at"]
+            }
+        }, target_user["id"])
+        
+        return {"message": "Colleague request sent", "request_id": request_doc["id"]}
+    except HTTPException:
+        raise
+    except Exception as e:
+        logger.error(f"Error sending colleague request: {e}")
+        raise HTTPException(status_code=500, detail="Failed to send request")
+
+@api_router.get("/colleagues/requests")
+async def get_colleague_requests(current_user: Dict = Depends(get_current_user)):
+    """Get pending colleague requests for current user"""
+    if not current_user:
+        raise HTTPException(status_code=401, detail="Authentication required")
+    
+    try:
+        requests = await db.colleague_requests.find({
+            "to_user_id": current_user["id"],
+            "status": "pending"
+        }, {"_id": 0}).sort("created_at", -1).to_list(100)
+        
+        return {"requests": requests, "count": len(requests)}
+    except Exception as e:
+        logger.error(f"Error getting colleague requests: {e}")
+        raise HTTPException(status_code=500, detail="Failed to get requests")
+
+@api_router.post("/colleagues/respond")
+async def respond_to_request(response: ColleagueResponse, current_user: Dict = Depends(get_current_user)):
+    """Accept or decline a colleague request"""
+    if not current_user:
+        raise HTTPException(status_code=401, detail="Authentication required")
+    
+    try:
+        # Find the request
+        request = await db.colleague_requests.find_one({
+            "id": response.request_id,
+            "to_user_id": current_user["id"],
+            "status": "pending"
+        })
+        if not request:
+            raise HTTPException(status_code=404, detail="Request not found")
+        
+        if response.action == "accept":
+            # Create colleague relationship
+            colleague_doc = {
+                "id": str(secrets.token_hex(8)),
+                "user_id": request["from_user_id"],
+                "user_name": request["from_username"],
+                "colleague_id": current_user["id"],
+                "colleague_name": current_user.get("name", current_user["email"]),
+                "connected_at": datetime.now(timezone.utc).isoformat()
+            }
+            await db.colleagues.insert_one(colleague_doc)
+            
+            # Notify the requester
+            await manager.send_personal_message({
+                "type": "request_accepted",
+                "colleague": {
+                    "id": current_user["id"],
+                    "name": current_user.get("name", current_user["email"])
+                }
+            }, request["from_user_id"])
+        
+        # Update request status
+        await db.colleague_requests.update_one(
+            {"id": response.request_id},
+            {"$set": {"status": response.action + "ed"}}
+        )
+        
+        return {"message": f"Request {response.action}ed"}
+    except HTTPException:
+        raise
+    except Exception as e:
+        logger.error(f"Error responding to request: {e}")
+        raise HTTPException(status_code=500, detail="Failed to respond to request")
+
+@api_router.get("/colleagues")
+async def get_colleagues(current_user: Dict = Depends(get_current_user)):
+    """Get list of colleagues for current user"""
+    if not current_user:
+        raise HTTPException(status_code=401, detail="Authentication required")
+    
+    try:
+        # Find all colleague relationships
+        colleague_docs = await db.colleagues.find({
+            "$or": [
+                {"user_id": current_user["id"]},
+                {"colleague_id": current_user["id"]}
+            ]
+        }, {"_id": 0}).to_list(1000)
+        
+        colleagues = []
+        for doc in colleague_docs:
+            # Determine which user is the colleague
+            if doc["user_id"] == current_user["id"]:
+                colleague_id = doc["colleague_id"]
+                colleague_name = doc["colleague_name"]
+            else:
+                colleague_id = doc["user_id"]
+                colleague_name = doc["user_name"]
+            
+            # Get online status
+            status = manager.get_user_status(colleague_id)
+            
+            # Get unread message count
+            unread = await db.messages.count_documents({
+                "from_user_id": colleague_id,
+                "to_user_id": current_user["id"],
+                "read": False
+            })
+            
+            colleagues.append({
+                "id": colleague_id,
+                "name": colleague_name,
+                "online": status["online"] and not status.get("invisible", False),
+                "last_seen": status["last_seen"],
+                "unread_count": unread,
+                "connected_at": doc["connected_at"]
+            })
+        
+        return {"colleagues": colleagues}
+    except Exception as e:
+        logger.error(f"Error getting colleagues: {e}")
+        raise HTTPException(status_code=500, detail="Failed to get colleagues")
+
+@api_router.delete("/colleagues/{colleague_id}")
+async def remove_colleague(colleague_id: str, current_user: Dict = Depends(get_current_user)):
+    """Remove a colleague connection"""
+    if not current_user:
+        raise HTTPException(status_code=401, detail="Authentication required")
+    
+    try:
+        result = await db.colleagues.delete_one({
+            "$or": [
+                {"user_id": current_user["id"], "colleague_id": colleague_id},
+                {"user_id": colleague_id, "colleague_id": current_user["id"]}
+            ]
+        })
+        
+        if result.deleted_count == 0:
+            raise HTTPException(status_code=404, detail="Colleague not found")
+        
+        # Optionally delete messages between them
+        await db.messages.delete_many({
+            "$or": [
+                {"from_user_id": current_user["id"], "to_user_id": colleague_id},
+                {"from_user_id": colleague_id, "to_user_id": current_user["id"]}
+            ]
+        })
+        
+        return {"message": "Colleague removed"}
+    except HTTPException:
+        raise
+    except Exception as e:
+        logger.error(f"Error removing colleague: {e}")
+        raise HTTPException(status_code=500, detail="Failed to remove colleague")
+
+@api_router.get("/messages/{colleague_id}")
+async def get_messages(colleague_id: str, current_user: Dict = Depends(get_current_user)):
+    """Get chat messages with a colleague"""
+    if not current_user:
+        raise HTTPException(status_code=401, detail="Authentication required")
+    
+    try:
+        # Verify they are colleagues
+        colleague = await db.colleagues.find_one({
+            "$or": [
+                {"user_id": current_user["id"], "colleague_id": colleague_id},
+                {"user_id": colleague_id, "colleague_id": current_user["id"]}
+            ]
+        })
+        if not colleague:
+            raise HTTPException(status_code=403, detail="Not a colleague")
+        
+        # Get messages
+        messages = await db.messages.find({
+            "$or": [
+                {"from_user_id": current_user["id"], "to_user_id": colleague_id},
+                {"from_user_id": colleague_id, "to_user_id": current_user["id"]}
+            ]
+        }, {"_id": 0}).sort("created_at", 1).limit(100).to_list(100)
+        
+        # Mark messages as read
+        await db.messages.update_many(
+            {"from_user_id": colleague_id, "to_user_id": current_user["id"], "read": False},
+            {"$set": {"read": True, "read_at": datetime.now(timezone.utc).isoformat()}}
+        )
+        
+        # Notify sender that messages were read
+        await manager.send_personal_message({
+            "type": "messages_read",
+            "by_user_id": current_user["id"]
+        }, colleague_id)
+        
+        return {"messages": messages}
+    except HTTPException:
+        raise
+    except Exception as e:
+        logger.error(f"Error getting messages: {e}")
+        raise HTTPException(status_code=500, detail="Failed to get messages")
+
+@api_router.post("/messages")
+async def send_message(message: MessageCreate, current_user: Dict = Depends(get_current_user)):
+    """Send a message to a colleague"""
+    if not current_user:
+        raise HTTPException(status_code=401, detail="Authentication required")
+    
+    try:
+        # Verify they are colleagues
+        colleague = await db.colleagues.find_one({
+            "$or": [
+                {"user_id": current_user["id"], "colleague_id": message.to_user_id},
+                {"user_id": message.to_user_id, "colleague_id": current_user["id"]}
+            ]
+        })
+        if not colleague:
+            raise HTTPException(status_code=403, detail="Can only message colleagues")
+        
+        # Create message
+        message_doc = {
+            "id": str(secrets.token_hex(8)),
+            "from_user_id": current_user["id"],
+            "from_username": current_user.get("name", current_user["email"]),
+            "to_user_id": message.to_user_id,
+            "content": message.content[:1000],  # Limit message length
+            "read": False,
+            "created_at": datetime.now(timezone.utc).isoformat()
+        }
+        await db.messages.insert_one(message_doc)
+        
+        # Send real-time notification
+        await manager.send_personal_message({
+            "type": "new_message",
+            "message": {
+                "id": message_doc["id"],
+                "from_user_id": current_user["id"],
+                "from_username": current_user.get("name", current_user["email"]),
+                "content": message_doc["content"],
+                "created_at": message_doc["created_at"]
+            }
+        }, message.to_user_id)
+        
+        return {"message": "Message sent", "id": message_doc["id"], "created_at": message_doc["created_at"]}
+    except HTTPException:
+        raise
+    except Exception as e:
+        logger.error(f"Error sending message: {e}")
+        raise HTTPException(status_code=500, detail="Failed to send message")
+
+@api_router.put("/user/visibility")
+async def update_visibility(visibility: VisibilityUpdate, current_user: Dict = Depends(get_current_user)):
+    """Toggle invisible mode"""
+    if not current_user:
+        raise HTTPException(status_code=401, detail="Authentication required")
+    
+    try:
+        await db.users.update_one(
+            {"id": current_user["id"]},
+            {"$set": {"is_invisible": visibility.is_invisible}}
+        )
+        
+        # Update connection manager
+        manager.set_invisible(current_user["id"], visibility.is_invisible)
+        
+        # Broadcast status update
+        await manager.broadcast_status(current_user["id"], not visibility.is_invisible)
+        
+        return {"message": "Visibility updated", "is_invisible": visibility.is_invisible}
+    except Exception as e:
+        logger.error(f"Error updating visibility: {e}")
+        raise HTTPException(status_code=500, detail="Failed to update visibility")
+
+@api_router.get("/user/visibility")
+async def get_visibility(current_user: Dict = Depends(get_current_user)):
+    """Get current visibility status"""
+    if not current_user:
+        raise HTTPException(status_code=401, detail="Authentication required")
+    
+    try:
+        user = await db.users.find_one({"id": current_user["id"]}, {"_id": 0, "is_invisible": 1})
+        return {"is_invisible": user.get("is_invisible", False) if user else False}
+    except Exception as e:
+        logger.error(f"Error getting visibility: {e}")
+        raise HTTPException(status_code=500, detail="Failed to get visibility")
+
 app.include_router(api_router)
+
+# WebSocket endpoint for real-time chat
+@app.websocket("/ws/chat/{token}")
+async def websocket_chat(websocket: WebSocket, token: str):
+    """WebSocket endpoint for real-time chat"""
+    try:
+        # Verify token
+        payload = jwt.decode(token, jwt_secret, algorithms=["HS256"])
+        user_id = payload.get("user_id")
+        if not user_id:
+            await websocket.close(code=4001)
+            return
+        
+        # Get user from DB
+        user = await db.users.find_one({"id": user_id}, {"_id": 0})
+        if not user:
+            await websocket.close(code=4001)
+            return
+        
+        # Connect
+        await manager.connect(websocket, user_id)
+        logger.info(f"WebSocket connected for user {user_id}")
+        
+        try:
+            while True:
+                data = await websocket.receive_text()
+                message_data = json.loads(data)
+                
+                if message_data.get("type") == "typing":
+                    # Broadcast typing indicator to the recipient
+                    await manager.send_personal_message({
+                        "type": "typing",
+                        "from_user_id": user_id,
+                        "is_typing": message_data.get("is_typing", False)
+                    }, message_data.get("to_user_id"))
+                
+                elif message_data.get("type") == "ping":
+                    await websocket.send_json({"type": "pong"})
+                
+        except WebSocketDisconnect:
+            manager.disconnect(user_id)
+            await manager.broadcast_status(user_id, False)
+            logger.info(f"WebSocket disconnected for user {user_id}")
+    
+    except jwt.ExpiredSignatureError:
+        await websocket.close(code=4001)
+    except jwt.InvalidTokenError:
+        await websocket.close(code=4001)
+    except Exception as e:
+        logger.error(f"WebSocket error: {e}")
+        try:
+            await websocket.close(code=4000)
+        except:
+            pass
 
 @app.on_event("shutdown")
 async def shutdown_db_client():
