@@ -1011,6 +1011,11 @@ const Dashboard = () => {
               </div>
             </div>
 
+            {/* Colleagues & Chat Section */}
+            <div className="mt-6">
+              <ColleaguesChat />
+            </div>
+
             {/* Feedback Section */}
             <div className="bg-white border-2 border-blue-200 shadow-[0_0_15px_rgba(37,99,235,0.15)] mt-6" data-testid="feedback-section">
               <div className="border-b border-blue-100 p-3">
