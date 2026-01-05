@@ -102,6 +102,13 @@ const Dashboard = () => {
     { name: 'E*TRADE', url: 'https://us.etrade.com', description: 'Online investing platform' },
   ];
 
+  const cryptoPlatforms = [
+    { name: 'Coinbase', url: 'https://www.coinbase.com', description: 'Buy, sell & trade crypto' },
+    { name: 'Binance', url: 'https://www.binance.com', description: 'World\'s largest crypto exchange' },
+    { name: 'Kraken', url: 'https://www.kraken.com', description: 'Secure crypto trading' },
+    { name: 'Crypto.com', url: 'https://crypto.com', description: 'Crypto trading & rewards' },
+  ];
+
   const newsOutlets = [
     { name: 'Bloomberg Markets', url: 'https://www.bloomberg.com/markets' },
     { name: 'CNBC Markets', url: 'https://www.cnbc.com/markets/' },
