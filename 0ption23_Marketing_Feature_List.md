@@ -1,7 +1,7 @@
 # 0ption23 - Feature List for Marketing
 
 ## **Tagline**
-*"Congressional Trading Intelligence"*
+*"Insight Before Investment."*
 
 ## **Elevator Pitch**
 Track real-time stock trades made by U.S. Congressmen and Representatives. Make informed investment decisions based on the same intelligence that moves markets.
