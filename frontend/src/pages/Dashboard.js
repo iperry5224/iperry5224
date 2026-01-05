@@ -1210,6 +1210,39 @@ const Dashboard = () => {
               </div>
             </div>
 
+            {/* Live Ticker */}
+            <div 
+              className="bg-white border border-slate-200 cursor-pointer hover:border-blue-500 transition-colors group"
+              onClick={() => setShowTickerModal(true)}
+              data-testid="live-ticker-section"
+            >
+              <div className="border-b border-slate-200 p-4">
+                <div className="flex items-center justify-between">
+                  <div className="flex items-center gap-2">
+                    <span className="relative flex h-3 w-3">
+                      <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-green-400 opacity-75"></span>
+                      <span className="relative inline-flex rounded-full h-3 w-3 bg-green-500"></span>
+                    </span>
+                    <h3 className="text-lg font-black font-primary uppercase tracking-tight text-slate-900">Live Ticker</h3>
+                  </div>
+                  <span className="text-xs text-blue-600 opacity-0 group-hover:opacity-100 transition-opacity">Click to expand →</span>
+                </div>
+              </div>
+              <div className="p-3 overflow-hidden">
+                <div className="flex animate-scroll-left">
+                  {trendingStocks.slice(0, 10).concat(trendingStocks.slice(0, 10)).map((stock, index) => (
+                    <div key={index} className="flex items-center gap-2 px-3 whitespace-nowrap">
+                      <span className="font-mono font-bold text-sm text-blue-900">{stock.ticker}</span>
+                      <span className={`text-xs font-bold ${index % 2 === 0 ? 'text-green-600' : 'text-red-600'}`}>
+                        {index % 2 === 0 ? '▲' : '▼'} {stock.total_trades}
+                      </span>
+                      <span className="text-slate-300">|</span>
+                    </div>
+                  ))}
+                </div>
+              </div>
+            </div>
+
             {/* Podcasts */}
             <div className="bg-white border border-slate-200" data-testid="podcasts-section">
               <div className="border-b border-slate-200 p-6">
