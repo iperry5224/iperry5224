@@ -19,6 +19,7 @@ const Dashboard = () => {
   const [filterPolitician, setFilterPolitician] = useState('');
   const [filterType, setFilterType] = useState('');
   const [filterParty, setFilterParty] = useState('');
+  const [filterCrypto, setFilterCrypto] = useState(false);
   const [newsSearch, setNewsSearch] = useState('');
   const [showTradeModal, setShowTradeModal] = useState(false);
   const [selectedTrade, setSelectedTrade] = useState(null);
