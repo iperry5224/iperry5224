@@ -205,7 +205,20 @@ const Dashboard = () => {
     // Real Estate
     'AMT': 'Real Estate', 'PLD': 'Real Estate', 'CCI': 'Real Estate', 'EQIX': 'Real Estate',
     'SPG': 'Real Estate', 'O': 'Real Estate', 'WELL': 'Real Estate', 'AVB': 'Real Estate',
+    // Crypto-Related
+    'COIN': 'Crypto', 'MSTR': 'Crypto', 'RIOT': 'Crypto', 'MARA': 'Crypto',
+    'CLSK': 'Crypto', 'HUT': 'Crypto', 'BITF': 'Crypto', 'HIVE': 'Crypto',
+    'IBIT': 'Crypto', 'GBTC': 'Crypto', 'FBTC': 'Crypto', 'ARKB': 'Crypto',
+    'BITO': 'Crypto', 'ETHE': 'Crypto', 'BTCW': 'Crypto', 'HODL': 'Crypto',
+    'SQ': 'Crypto', 'PYPL': 'Crypto', 'HOOD': 'Crypto', 'SI': 'Crypto',
   };
+
+  // Crypto-related tickers for quick filter
+  const cryptoTickers = [
+    'COIN', 'MSTR', 'RIOT', 'MARA', 'CLSK', 'HUT', 'BITF', 'HIVE',  // Crypto companies & miners
+    'IBIT', 'GBTC', 'FBTC', 'ARKB', 'BITO', 'ETHE', 'BTCW', 'HODL', // ETFs
+    'SQ', 'PYPL', 'HOOD', 'SI',  // Crypto-friendly fintech
+  ];
 
   const sectorColors = {
     'Technology': '#2563eb',
@@ -217,6 +230,7 @@ const Dashboard = () => {
     'Telecom': '#ec4899',
     'Utilities': '#84cc16',
     'Real Estate': '#f97316',
+    'Crypto': '#f7931a',
     'Other': '#64748b',
   };
 
