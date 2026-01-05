@@ -1252,6 +1252,38 @@ const Dashboard = () => {
                 </div>
                 <p className="text-xs font-mono text-slate-500 mt-1">Financial Advice & Insights</p>
               </div>
+              
+              {/* Podcast Search */}
+              <div className="p-3 border-b border-slate-100 bg-slate-50">
+                <form 
+                  onSubmit={(e) => {
+                    e.preventDefault();
+                    const searchInput = e.target.elements.podcastSearch.value.trim();
+                    if (searchInput) {
+                      window.open(`https://open.spotify.com/search/${encodeURIComponent(searchInput + ' podcast')}/podcasts`, '_blank');
+                    }
+                  }}
+                  className="flex gap-2"
+                >
+                  <input
+                    type="text"
+                    name="podcastSearch"
+                    placeholder="Search for any podcast..."
+                    className="flex-1 px-3 py-1.5 text-sm border border-slate-200 rounded focus:border-blue-500 focus:ring-1 focus:ring-blue-500 outline-none"
+                    data-testid="podcast-search-input"
+                  />
+                  <button
+                    type="submit"
+                    className="px-3 py-1.5 bg-green-600 hover:bg-green-700 text-white text-sm font-bold rounded transition-colors flex items-center gap-1"
+                    data-testid="podcast-search-btn"
+                  >
+                    <Search className="w-3 h-3" />
+                    <span className="hidden sm:inline">Search</span>
+                  </button>
+                </form>
+                <p className="text-xs text-slate-400 mt-1.5">Search opens in Spotify</p>
+              </div>
+              
               <div className="p-4 max-h-96 overflow-y-auto">
                 {financialPodcasts.map((podcast, index) => (
                   <a
