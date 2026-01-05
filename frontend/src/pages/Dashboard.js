@@ -422,6 +422,21 @@ const Dashboard = () => {
     toast.success('Filters cleared');
   };
 
+  // Apply crypto filter to displayed trades
+  const displayedTrades = filterCrypto 
+    ? trades.filter(trade => cryptoTickers.includes(trade.ticker?.toUpperCase()))
+    : trades;
+
+  // Toggle crypto filter
+  const toggleCryptoFilter = () => {
+    setFilterCrypto(!filterCrypto);
+    if (!filterCrypto) {
+      toast.success('Showing crypto-related trades');
+    } else {
+      toast.success('Showing all trades');
+    }
+  };
+
   const handleStatClick = async (statType) => {
     try {
       let filters = {};
