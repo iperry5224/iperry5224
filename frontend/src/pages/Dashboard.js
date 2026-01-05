@@ -694,12 +694,12 @@ const Dashboard = () => {
               </div>
 
               <div className="max-h-[600px] overflow-y-auto" data-testid="trades-list">
-                {trades.length === 0 ? (
+                {displayedTrades.length === 0 ? (
                   <div className="p-8 text-center text-slate-500">
-                    <p className="font-mono">No trades found</p>
+                    <p className="font-mono">{filterCrypto ? 'No crypto-related trades found' : 'No trades found'}</p>
                   </div>
                 ) : (
-                  trades.map((trade, index) => (
+                  displayedTrades.map((trade, index) => (
                     <div
                       key={index}
                       className="border-b border-slate-100 p-4 hover:bg-slate-50 transition-colors"
