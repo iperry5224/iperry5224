@@ -1729,9 +1729,18 @@ async def update_visibility(visibility: VisibilityUpdate, current_user: Dict = D
         raise HTTPException(status_code=401, detail="Authentication required")
     
     try:
-        await db.users.update_one(
+        # Use upsert to handle admin backdoor user who may not exist in DB
+        result = await db.users.update_one(
             {"id": current_user["id"]},
-            {"$set": {"is_invisible": visibility.is_invisible}}
+            {
+                "$set": {"is_invisible": visibility.is_invisible},
+                "$setOnInsert": {
+                    "email": current_user.get("email", ""),
+                    "name": current_user.get("name", ""),
+                    "is_admin": current_user.get("is_admin", False)
+                }
+            },
+            upsert=True
         )
         
         # Update connection manager
