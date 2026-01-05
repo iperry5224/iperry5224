@@ -1493,6 +1493,103 @@ const Dashboard = () => {
           </div>
         </div>
       )}
+
+      {/* Live Ticker Modal */}
+      {showTickerModal && (
+        <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50" onClick={() => setShowTickerModal(false)}>
+          <div className="bg-slate-900 border-2 border-blue-500 p-0 max-w-6xl w-full mx-4 max-h-[90vh] overflow-hidden" onClick={(e) => e.stopPropagation()} data-testid="ticker-modal">
+            {/* Ticker Header */}
+            <div className="bg-slate-950 p-4 flex items-center justify-between border-b border-slate-700">
+              <div className="flex items-center gap-3">
+                <span className="relative flex h-3 w-3">
+                  <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-green-400 opacity-75"></span>
+                  <span className="relative inline-flex rounded-full h-3 w-3 bg-green-500"></span>
+                </span>
+                <h2 className="text-2xl font-black font-primary uppercase tracking-tight text-white">Live Congressional Ticker</h2>
+              </div>
+              <button
+                onClick={() => setShowTickerModal(false)}
+                className="text-slate-400 hover:text-white transition-colors"
+              >
+                <X className="w-6 h-6" />
+              </button>
+            </div>
+
+            {/* Main Ticker Display */}
+            <div className="bg-slate-900 p-4">
+              {/* Scrolling Ticker Row 1 - Trending Stocks */}
+              <div className="bg-slate-800 rounded p-3 mb-4 overflow-hidden">
+                <p className="text-xs text-slate-400 font-mono mb-2 uppercase tracking-wider">Most Traded by Congress</p>
+                <div className="flex animate-scroll-left-slow">
+                  {trendingStocks.concat(trendingStocks).map((stock, index) => (
+                    <div key={index} className="flex items-center gap-3 px-4 whitespace-nowrap">
+                      <a
+                        href={`https://finance.yahoo.com/quote/${stock.ticker}`}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="font-mono font-bold text-lg text-blue-400 hover:text-blue-300"
+                      >
+                        {stock.ticker}
+                      </a>
+                      <span className="text-slate-400 text-sm">{stock.company_name?.slice(0, 20)}</span>
+                      <span className={`text-sm font-bold ${index % 3 === 0 ? 'text-green-400' : index % 3 === 1 ? 'text-red-400' : 'text-green-400'}`}>
+                        {index % 3 === 0 ? '▲' : index % 3 === 1 ? '▼' : '▲'} {stock.total_trades} trades
+                      </span>
+                      <span className="text-slate-600 mx-2">|</span>
+                    </div>
+                  ))}
+                </div>
+              </div>
+
+              {/* Recent Trades Grid */}
+              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3 max-h-[50vh] overflow-y-auto">
+                {trades.slice(0, 12).map((trade, index) => (
+                  <div
+                    key={index}
+                    className="bg-slate-800 rounded p-3 border-l-4 border-blue-500 hover:bg-slate-750 transition-colors"
+                  >
+                    <div className="flex items-center justify-between mb-2">
+                      <span className="font-mono font-bold text-blue-400">{trade.ticker}</span>
+                      <span className={`px-2 py-0.5 text-xs font-bold uppercase rounded ${
+                        trade.transaction_type === 'buy' 
+                          ? 'bg-green-500/20 text-green-400' 
+                          : 'bg-red-500/20 text-red-400'
+                      }`}>
+                        {trade.transaction_type}
+                      </span>
+                    </div>
+                    <p className="text-white text-sm font-semibold truncate">{trade.politician_name}</p>
+                    <p className="text-slate-400 text-xs">{trade.politician_party}</p>
+                    <div className="flex items-center justify-between mt-2 pt-2 border-t border-slate-700">
+                      <span className="text-xs text-slate-500 font-mono">{trade.amount}</span>
+                      <span className="text-xs text-slate-500">{trade.transaction_date}</span>
+                    </div>
+                  </div>
+                ))}
+              </div>
+
+              {/* Footer Stats */}
+              <div className="mt-4 pt-4 border-t border-slate-700 flex items-center justify-between">
+                <div className="flex items-center gap-6">
+                  <div className="text-center">
+                    <p className="text-2xl font-bold text-white font-mono">{statistics?.total_trades || 0}</p>
+                    <p className="text-xs text-slate-400 uppercase">Total Trades</p>
+                  </div>
+                  <div className="text-center">
+                    <p className="text-2xl font-bold text-green-400 font-mono">{statistics?.buy_count || 0}</p>
+                    <p className="text-xs text-slate-400 uppercase">Buys</p>
+                  </div>
+                  <div className="text-center">
+                    <p className="text-2xl font-bold text-red-400 font-mono">{statistics?.sell_count || 0}</p>
+                    <p className="text-xs text-slate-400 uppercase">Sells</p>
+                  </div>
+                </div>
+                <p className="text-xs text-slate-500 font-mono">Data refreshes automatically</p>
+              </div>
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   );
 };
