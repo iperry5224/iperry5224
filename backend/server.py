@@ -166,7 +166,7 @@ class ConnectionManager:
     
     async def broadcast_status(self, user_id: str, online: bool):
         # Get user's colleagues and notify them
-        if db:
+        if db is not None:
             colleagues = await db.colleagues.find({
                 "$or": [{"user_id": user_id}, {"colleague_id": user_id}]
             }).to_list(1000)
