@@ -35,7 +35,7 @@ const LandingPage = () => {
               className="lg:pr-8"
             >
               <p className="text-3xl md:text-4xl lg:text-5xl font-mono tracking-wider text-blue-900 mb-8 font-black whitespace-nowrap" data-testid="hero-tagline">
-                CONGRESSIONAL TRADING INTELLIGENCE
+                INSIGHT BEFORE INVESTMENT.
               </p>
 
               <p className="text-xl text-slate-700 max-w-xl mb-12 leading-relaxed">
@@ -261,7 +261,7 @@ const LandingPage = () => {
       <footer className="py-8 bg-slate-950 border-t border-slate-800">
         <div className="container mx-auto px-8 text-center">
           <p className="font-mono text-sm text-slate-400 tracking-wider">
-            © 2025 0PTION23. CONGRESSIONAL TRADING INTELLIGENCE.
+            © 2025 0PTION23. INSIGHT BEFORE INVESTMENT.
           </p>
         </div>
       </footer>
