@@ -687,6 +687,18 @@ const Dashboard = () => {
                     <option value="buy">Buy</option>
                     <option value="sell">Sell</option>
                   </select>
+                  <button 
+                    onClick={toggleCryptoFilter} 
+                    className={`w-full py-2 px-4 font-bold text-sm transition-colors flex items-center justify-center gap-2 ${
+                      filterCrypto 
+                        ? 'bg-orange-500 text-white hover:bg-orange-600' 
+                        : 'bg-slate-100 text-slate-700 hover:bg-orange-100 hover:text-orange-700'
+                    }`}
+                    data-testid="crypto-filter-button"
+                  >
+                    <span>🪙</span>
+                    {filterCrypto ? 'Crypto Filter ON' : 'Crypto-Related'}
+                  </button>
                   <button onClick={clearFilters} className="btn-secondary w-full" data-testid="clear-filter-button">
                     Clear Filters
                   </button>
