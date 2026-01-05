@@ -72,3 +72,35 @@
     box-shadow: 0 0 20px rgba(37, 99, 235, 0.15);
   }
 }
+
+/* Live Ticker Animations */
+@keyframes scroll-left {
+  0% {
+    transform: translateX(0);
+  }
+  100% {
+    transform: translateX(-50%);
+  }
+}
+
+@keyframes scroll-left-slow {
+  0% {
+    transform: translateX(0);
+  }
+  100% {
+    transform: translateX(-50%);
+  }
+}
+
+.animate-scroll-left {
+  animation: scroll-left 15s linear infinite;
+}
+
+.animate-scroll-left-slow {
+  animation: scroll-left-slow 30s linear infinite;
+}
+
+.animate-scroll-left:hover,
+.animate-scroll-left-slow:hover {
+  animation-play-state: paused;
+}
