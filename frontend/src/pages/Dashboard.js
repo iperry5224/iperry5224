@@ -1076,15 +1076,28 @@ const Dashboard = () => {
                 <h3 className="text-xl font-black font-primary uppercase tracking-tight text-slate-900">Trading Platforms</h3>
                 <p className="text-xs font-mono text-slate-500 mt-1">Execute Your Trades</p>
               </div>
-              <div className="p-4">
+              <div className="p-4 space-y-3">
                 <select
                   onChange={(e) => handlePlatformSelect(e.target.value)}
                   className="input-field w-full"
                   defaultValue=""
                   data-testid="trading-platform-select"
                 >
-                  <option value="" disabled>Select a trading platform...</option>
+                  <option value="" disabled>Select a stock platform...</option>
                   {tradingPlatforms.map((platform, index) => (
+                    <option key={index} value={platform.url}>
+                      {platform.name} - {platform.description}
+                    </option>
+                  ))}
+                </select>
+                <select
+                  onChange={(e) => handlePlatformSelect(e.target.value)}
+                  className="input-field w-full"
+                  defaultValue=""
+                  data-testid="crypto-platform-select"
+                >
+                  <option value="" disabled>Select a crypto platform...</option>
+                  {cryptoPlatforms.map((platform, index) => (
                     <option key={index} value={platform.url}>
                       {platform.name} - {platform.description}
                     </option>
