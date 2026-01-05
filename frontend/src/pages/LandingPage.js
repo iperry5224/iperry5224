@@ -65,7 +65,7 @@ const LandingPage = () => {
             >
               <div className="relative w-[30%]">
                 <img 
-                  src="https://images.unsplash.com/photo-1752486268300-1bb7d6d9867d?crop=entropy&cs=srgb&fm=jpg&ixid=M3w3NDk1ODB8MHwxfHNlYXJjaHwyfHxiaXJhY2lhbCUyMG1peGVkJTIwcmFjZSUyMGJ1c2luZXNzbWFuJTIwcHJvZmVzc2lvbmFsJTIwZ2xhc3NlcyUyMHBvcnRyYWl0JTIwY29uZmlkZW50fGVufDB8fHx8MTc2NzIxNzUzMXww&ixlib=rb-4.1.0&q=85"
+                  src="https://images.unsplash.com/photo-1657727534676-cac1bb160d64?w=800&q=80"
                   alt="Professional Stock Trader"
                   className="w-full h-auto border-4 border-slate-200 shadow-2xl relative z-10"
                 />
