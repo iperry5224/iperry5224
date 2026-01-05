@@ -417,6 +417,7 @@ const Dashboard = () => {
     setFilterPolitician('');
     setFilterType('');
     setFilterParty('');
+    setFilterCrypto(false);
     fetchDashboardData();
     toast.success('Filters cleared');
   };
