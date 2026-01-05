@@ -23,6 +23,9 @@ const Dashboard = () => {
   const [showTradeModal, setShowTradeModal] = useState(false);
   const [selectedTrade, setSelectedTrade] = useState(null);
   
+  // Live Ticker state
+  const [showTickerModal, setShowTickerModal] = useState(false);
+  
   // Feedback state
   const [feedbackText, setFeedbackText] = useState('');
   const [feedbackEmail, setFeedbackEmail] = useState('');
