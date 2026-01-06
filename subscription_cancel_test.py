@@ -5,7 +5,7 @@ Focused test for subscription cancellation functionality
 import requests
 import json
 
-BASE_URL = "https://tradeintel-gov.preview.emergentagent.com"
+BASE_URL = "https://trade-congress.preview.emergentagent.com"
 
 def test_subscription_cancel():
     """Test subscription cancellation with different user types"""

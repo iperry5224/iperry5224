@@ -9,7 +9,7 @@ import json
 from datetime import datetime
 
 class DetailedAPITester:
-    def __init__(self, base_url="https://tradeintel-gov.preview.emergentagent.com"):
+    def __init__(self, base_url="https://trade-congress.preview.emergentagent.com"):
         self.base_url = base_url
         self.results = []
         

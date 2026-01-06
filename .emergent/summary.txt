@@ -33,8 +33,8 @@ index be4d2f7..b81b13c 100644
 --- a/frontend/.env
 +++ b/frontend/.env
 @@ -1,3 +1,3 @@
--REACT_APP_BACKEND_URL=https://tradeintel-gov.preview.emergentagent.com
-+REACT_APP_BACKEND_URL=https://tradeintel-gov.preview.emergentagent.com
+-REACT_APP_BACKEND_URL=https://trade-congress.preview.emergentagent.com
++REACT_APP_BACKEND_URL=https://trade-congress.preview.emergentagent.com
  WDS_SOCKET_PORT=443
  ENABLE_HEALTH_CHECK=false
 \ No newline at end of file output from the agent. The agent correctly identified this as a support query and called the . The last action was the  generating a response to explain how deployment and source control work on the platform. The development work that was interrupted was the implementation of three new sections on the dashboard: Congressional Trading Insights, Market Overview, and Trading Education.
@@ -53,8 +53,8 @@ index be4d2f7..b81b13c 100644
 --- a/frontend/.env
 +++ b/frontend/.env
 @@ -1,3 +1,3 @@
--REACT_APP_BACKEND_URL=https://tradeintel-gov.preview.emergentagent.com
-+REACT_APP_BACKEND_URL=https://tradeintel-gov.preview.emergentagent.com
+-REACT_APP_BACKEND_URL=https://trade-congress.preview.emergentagent.com
++REACT_APP_BACKEND_URL=https://trade-congress.preview.emergentagent.com
  WDS_SOCKET_PORT=443
  ENABLE_HEALTH_CHECK=false
 \ No newline at end of file output and is asking if the project is being stored in their GitHub account. The agent has already invoked the  to handle this.
@@ -177,8 +177,8 @@ index be4d2f7..b81b13c 100644
 --- a/frontend/.env
 +++ b/frontend/.env
 @@ -1,3 +1,3 @@
--REACT_APP_BACKEND_URL=https://tradeintel-gov.preview.emergentagent.com
-+REACT_APP_BACKEND_URL=https://tradeintel-gov.preview.emergentagent.com
+-REACT_APP_BACKEND_URL=https://trade-congress.preview.emergentagent.com
++REACT_APP_BACKEND_URL=https://trade-congress.preview.emergentagent.com
  WDS_SOCKET_PORT=443
  ENABLE_HEALTH_CHECK=false
 \ No newline at end of file output from the agent's code change. (PENDING RESPONSE)

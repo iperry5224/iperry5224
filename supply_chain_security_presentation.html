@@ -1,0 +1,361 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Supply Chain Security Presentation</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: #1a1a2e;
+            color: #fff;
+            padding: 40px;
+        }
+        .slide {
+            background: linear-gradient(135deg, #16213e 0%, #1a1a2e 100%);
+            border-radius: 12px;
+            padding: 60px;
+            margin-bottom: 40px;
+            min-height: 500px;
+            border: 1px solid #0f3460;
+            box-shadow: 0 10px 40px rgba(0,0,0,0.3);
+            page-break-after: always;
+        }
+        .slide-number {
+            color: #e94560;
+            font-size: 14px;
+            font-weight: 600;
+            margin-bottom: 20px;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+        }
+        h1 {
+            font-size: 48px;
+            color: #fff;
+            margin-bottom: 20px;
+            line-height: 1.2;
+        }
+        h2 {
+            font-size: 36px;
+            color: #e94560;
+            margin-bottom: 30px;
+        }
+        h3 {
+            font-size: 24px;
+            color: #0f9b8e;
+            margin: 25px 0 15px 0;
+        }
+        .subtitle {
+            font-size: 24px;
+            color: #a0a0a0;
+            margin-bottom: 40px;
+        }
+        .tagline {
+            font-size: 20px;
+            color: #0f9b8e;
+            font-style: italic;
+        }
+        .big-stat {
+            font-size: 72px;
+            font-weight: 700;
+            color: #e94560;
+            margin: 30px 0;
+        }
+        .stat-label {
+            font-size: 24px;
+            color: #a0a0a0;
+        }
+        ul {
+            list-style: none;
+            padding-left: 0;
+        }
+        li {
+            font-size: 22px;
+            margin-bottom: 18px;
+            padding-left: 35px;
+            position: relative;
+            line-height: 1.5;
+        }
+        li::before {
+            content: "→";
+            position: absolute;
+            left: 0;
+            color: #e94560;
+            font-weight: bold;
+        }
+        .breach-card {
+            background: rgba(15, 52, 96, 0.5);
+            border-radius: 8px;
+            padding: 25px;
+            margin-bottom: 20px;
+            border-left: 4px solid #e94560;
+        }
+        .breach-card h4 {
+            color: #e94560;
+            font-size: 22px;
+            margin-bottom: 10px;
+        }
+        .breach-card p {
+            color: #c0c0c0;
+            font-size: 18px;
+        }
+        .solution-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 25px;
+            margin-top: 30px;
+        }
+        .solution-card {
+            background: rgba(15, 155, 142, 0.15);
+            border-radius: 8px;
+            padding: 25px;
+            border: 1px solid #0f9b8e;
+        }
+        .solution-card h4 {
+            color: #0f9b8e;
+            font-size: 20px;
+            margin-bottom: 12px;
+        }
+        .solution-card p {
+            color: #c0c0c0;
+            font-size: 16px;
+            line-height: 1.6;
+        }
+        .tools {
+            color: #e94560;
+            font-size: 14px;
+            margin-top: 10px;
+            font-family: monospace;
+        }
+        .action-item {
+            background: rgba(233, 69, 96, 0.1);
+            border-radius: 8px;
+            padding: 20px 25px;
+            margin-bottom: 15px;
+            border-left: 4px solid #e94560;
+            font-size: 20px;
+        }
+        .action-number {
+            color: #e94560;
+            font-weight: bold;
+            margin-right: 15px;
+        }
+        .quote {
+            font-size: 28px;
+            font-style: italic;
+            color: #0f9b8e;
+            text-align: center;
+            margin-top: 50px;
+            padding: 30px;
+            border-top: 1px solid #0f3460;
+            border-bottom: 1px solid #0f3460;
+        }
+        .center {
+            text-align: center;
+        }
+        .two-column {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 40px;
+            align-items: start;
+        }
+        .highlight {
+            color: #e94560;
+            font-weight: 600;
+        }
+        .icon {
+            font-size: 48px;
+            margin-bottom: 20px;
+        }
+        .export-note {
+            background: #0f3460;
+            padding: 20px;
+            border-radius: 8px;
+            margin-bottom: 40px;
+            text-align: center;
+        }
+        .export-note h3 {
+            color: #fff;
+            margin-bottom: 10px;
+        }
+        .export-note p {
+            color: #a0a0a0;
+            font-size: 14px;
+        }
+    </style>
+</head>
+<body>
+    <div class="export-note">
+        <h3>📋 Google Slides Export Instructions</h3>
+        <p>Copy each slide's content into Google Slides. Use a dark theme template for best results.<br>
+        Suggested: Google Slides → Theme → Import Theme → Search "Dark" or use "Slate" theme</p>
+    </div>
+
+    <!-- SLIDE 1: Title -->
+    <div class="slide">
+        <div class="slide-number">Slide 1 — Title</div>
+        <div class="center" style="padding-top: 80px;">
+            <div class="icon">🔗</div>
+            <h1>Supply Chain Security</h1>
+            <p class="subtitle">Your Weakest Link</p>
+            <br><br>
+            <p class="tagline">"Your code is only as secure as your dependencies."</p>
+        </div>
+    </div>
+
+    <!-- SLIDE 2: The Hook -->
+    <div class="slide">
+        <div class="slide-number">Slide 2 — The Hook</div>
+        <h2>The Reality Check</h2>
+        <div class="center" style="padding-top: 40px;">
+            <div class="big-stat">91%</div>
+            <p class="stat-label">of organizations experienced a software<br>supply chain attack in 2023</p>
+        </div>
+        <div class="two-column" style="margin-top: 50px;">
+            <div class="center">
+                <div class="big-stat" style="font-size: 48px;">200+</div>
+                <p class="stat-label">Average dependencies<br>per application</p>
+            </div>
+            <div class="center">
+                <div class="big-stat" style="font-size: 48px;">95%</div>
+                <p class="stat-label">Vulnerabilities in<br>transitive dependencies</p>
+            </div>
+        </div>
+    </div>
+
+    <!-- SLIDE 3: Real-World Breaches -->
+    <div class="slide">
+        <div class="slide-number">Slide 3 — The Problem</div>
+        <h2>When Supply Chains Fail</h2>
+        
+        <div class="breach-card">
+            <h4>🌐 SolarWinds (2020)</h4>
+            <p>Attackers compromised the build system, injecting malware into updates. <span class="highlight">18,000+ organizations</span> affected, including US government agencies.</p>
+        </div>
+        
+        <div class="breach-card">
+            <h4>📝 Log4j / Log4Shell (2021)</h4>
+            <p>Critical vulnerability in ubiquitous logging library. Affected <span class="highlight">millions of applications</span> worldwide. Still being exploited today.</p>
+        </div>
+        
+        <div class="breach-card">
+            <h4>📁 MOVEit (2023)</h4>
+            <p>File transfer tool breach by Cl0p ransomware group. <span class="highlight">2,500+ organizations</span> and 66+ million individuals impacted.</p>
+        </div>
+    </div>
+
+    <!-- SLIDE 4: Why It's Getting Worse -->
+    <div class="slide">
+        <div class="slide-number">Slide 4 — The Challenge</div>
+        <h2>Why Attackers Love Supply Chains</h2>
+        
+        <ul style="margin-top: 40px;">
+            <li><strong>One breach, thousands of victims</strong> — Compromise one library, infect every app using it</li>
+            <li><strong>Implicit trust</strong> — We trust our dependencies without verifying them</li>
+            <li><strong>Transitive risk</strong> — Your dependencies have dependencies (that you don't know about)</li>
+            <li><strong>Path of least resistance</strong> — Why attack a hardened target when you can attack their vendor?</li>
+            <li><strong>Slow detection</strong> — Average time to detect: <span class="highlight">287 days</span></li>
+        </ul>
+    </div>
+
+    <!-- SLIDE 5: Solutions Overview -->
+    <div class="slide">
+        <div class="slide-number">Slide 5 — Solutions</div>
+        <h2>Securing Your Supply Chain</h2>
+        
+        <div class="solution-grid">
+            <div class="solution-card">
+                <h4>📋 1. Know Your Dependencies</h4>
+                <p>Implement Software Bill of Materials (SBOM) to inventory all components in your software.</p>
+                <div class="tools">Tools: Syft, CycloneDX, SPDX</div>
+            </div>
+            
+            <div class="solution-card">
+                <h4>🔍 2. Automate Scanning</h4>
+                <p>Integrate vulnerability scanning into CI/CD. Prioritize by exploitability (EPSS scores).</p>
+                <div class="tools">Tools: Dependabot, Snyk, Trivy, Grype</div>
+            </div>
+            
+            <div class="solution-card">
+                <h4>🤝 3. Vendor Assessment</h4>
+                <p>Evaluate third-party security posture. Require SOC 2 reports, security questionnaires.</p>
+                <div class="tools">Frameworks: NIST, ISO 27001</div>
+            </div>
+            
+            <div class="solution-card">
+                <h4>🔒 4. Least Privilege</h4>
+                <p>Pin dependency versions. Verify checksums. Limit what packages can access.</p>
+                <div class="tools">Use: Lock files, Sigstore, in-toto</div>
+            </div>
+        </div>
+    </div>
+
+    <!-- SLIDE 6: Call to Action -->
+    <div class="slide">
+        <div class="slide-number">Slide 6 — Call to Action</div>
+        <h2>What To Do Monday Morning</h2>
+        
+        <div style="margin-top: 40px;">
+            <div class="action-item">
+                <span class="action-number">01</span>
+                Run a vulnerability scan on one critical project<br>
+                <span style="color: #a0a0a0; font-size: 16px; margin-left: 40px;">npm audit | pip-audit | trivy image</span>
+            </div>
+            
+            <div class="action-item">
+                <span class="action-number">02</span>
+                Generate your first SBOM<br>
+                <span style="color: #a0a0a0; font-size: 16px; margin-left: 40px;">syft . -o cyclonedx-json > sbom.json</span>
+            </div>
+            
+            <div class="action-item">
+                <span class="action-number">03</span>
+                Review your top 5 vendors' security practices<br>
+                <span style="color: #a0a0a0; font-size: 16px; margin-left: 40px;">Check for SOC 2, security pages, incident history</span>
+            </div>
+        </div>
+        
+        <div class="quote">
+            "You can't secure what you can't see.<br>Start with visibility."
+        </div>
+    </div>
+
+    <!-- SLIDE 7: Resources / Q&A -->
+    <div class="slide">
+        <div class="slide-number">Slide 7 — Closing</div>
+        <h2>Resources & Questions</h2>
+        
+        <div class="two-column" style="margin-top: 40px;">
+            <div>
+                <h3>📚 Learn More</h3>
+                <ul>
+                    <li>NIST Cybersecurity Supply Chain Risk Management</li>
+                    <li>OWASP Dependency-Check</li>
+                    <li>Sigstore (sigstore.dev)</li>
+                    <li>SLSA Framework (slsa.dev)</li>
+                </ul>
+            </div>
+            <div>
+                <h3>🛠️ Tools to Explore</h3>
+                <ul>
+                    <li>Snyk — snyk.io</li>
+                    <li>Trivy — aquasecurity.github.io/trivy</li>
+                    <li>Socket.dev — socket.dev</li>
+                    <li>Dependabot — GitHub native</li>
+                </ul>
+            </div>
+        </div>
+        
+        <div class="center" style="margin-top: 60px;">
+            <div class="icon">❓</div>
+            <h2 style="color: #fff;">Questions?</h2>
+        </div>
+    </div>
+
+</body>
+</html>
